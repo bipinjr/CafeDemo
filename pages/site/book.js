@@ -139,7 +139,7 @@ addEventListener('pointermove',e=>{const q=g0;if(!q||e.pointerId!==q.id)return;c
   if(!q.raf)q.raf=requestAnimationFrame(()=>{q.raf=0;if(turn&&turn.to==null)roll()})},{passive:true});
 function drop(e){const q=g0;if(!q||e.pointerId!==q.id)return;g0=null;if(!q.live||!turn)return;eat=now();const v=q.v,w=geo.w,go=v<-.35?-1:v>.35?1:turn.xf<w*.35?-1:1;land(go,v*1000)}
 let eat=-1e3;addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-book.addEventListener('click',e=>{if(now()-eat<80){e.stopPropagation();e.preventDefault()}},true);
+book.addEventListener('click',e=>{if(turn||now()-eat<80){e.stopPropagation();e.preventDefault()}},true);
 function idle(){(window.requestIdleCallback||(f=>setTimeout(f,120)))(()=>{if(state!=='open'||turn||calm.matches||!ensureGL())return;fit();for(const k of[at,at-1])if(k>=0&&k<last()){const l=leaf(k);pageTex(l.front);pageTex(l.back)}})}
 
 // something on the pages changed (a count, or room for the order line): photograph them again before the next turn

@@ -3879,7 +3879,7 @@ void main(){
  float occ=clamp(dot(L,vec3(.33))*2.2,.12,1.); col=col*(uMetal>.5?.35:1.)+e*f*occ*(uMetal>.5?a*1.5:vec3(uSpec));
  #endif
  #ifdef LANT
- col+=vT*mix(.32,2.1,uMix);
+ float nl=abs(dot(N,V)); col=mix(col+vT*.32,vT*mix(vec3(.75,.24,.05),vec3(1.7,.86,.30),nl*nl),uMix); // paper lit from inside: amber, deeper at the edge
  #endif
 #endif
  gl_FragColor=vec4(col*uExp,1.);
