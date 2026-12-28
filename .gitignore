@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+blender/bk/
+blender/dist3d/
+blender/tmp_*
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cafe motion samples</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="fx2.css">
+</head>
+<body>
+<header class="wrap top">
+  <h1>How the cafe site moves</h1>
+  <p>Try each one with your finger. Tick the ones to keep, then copy your list at the end.</p>
+</header>
+<main>
+
+<section id="arch">
+  <div class="wrap head"><h2>Walk in through the arch</h2><p>The first thing people see. Scroll slowly.</p></div>
+  <div class="run"><div class="pin">
+    <p class="sign">Tale &amp; Tumbler</p>
+    <picture><source media="(min-aspect-ratio:1/1)" srcset="img/wide-day.webp"><img src="img/tall-day.webp" alt="Inside the cafe by day: paper lanterns over a long table, books behind it" fetchpriority="high"></picture>
+  </div></div>
+  <label class="wrap keep"><input type="checkbox" data-keep="Walk in through the arch"><span>Keep this</span></label>
+</section>
+
+<section id="signature"></section>
+
+<section id="evening">
+  <div class="wrap head"><h2>Day to evening</h2><p>For the part about evenings at the cafe. Pull the cord down.</p></div>
+  <div class="room"><div class="frame">
+    <picture><source media="(min-aspect-ratio:1/1)" srcset="img/wide-day.webp"><img src="img/tall-day.webp" alt="The long table by day and, with the lanterns lit, by night" loading="lazy" draggable="false"></picture>
+    <div class="ly dusk far"></div><div class="ly dusk"></div><div class="pools"></div><div class="ly night"></div>
+  </div>
+  <div class="cord"><i></i><button type="button" role="slider" aria-label="Pull cord, day to evening" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Day"><img src="img/pull.webp" alt="" width="44" height="88" loading="lazy" draggable="false"></button></div></div>
+  <label class="wrap keep"><input type="checkbox" data-keep="Day to evening"><span>Keep this</span></label>
+</section>
+
+<section id="dishes">
+  <div class="wrap head"><h2>One dish at a time</h2><p>For the menu favourites. Swipe the plate.</p></div>
+  <div class="plates" tabindex="0" role="group" aria-label="Dishes. Use the left and right arrow keys."></div>
+  <div class="wrap name"><div aria-live="polite"><p class="dish"></p><p class="price"></p></div><div class="step"><button type="button" class="text">Previous</button><button type="button" class="text">Next</button></div></div>
+  <label class="wrap keep"><input type="checkbox" data-keep="One dish at a time"><span>Keep this</span></label>
+</section>
+
+<section id="candle">
+  <div class="wrap head"><h2>Light the candle to book</h2><p>The last step of booking a table. Press and hold the candle.</p></div>
+  <div class="table"><div class="frame">
+    <picture><source media="(min-aspect-ratio:1/1)" srcset="img/candle-wide-dark.webp"><img src="img/candle-dark.webp" alt="" loading="lazy" draggable="false"></picture>
+    <picture><source media="(min-aspect-ratio:1/1)" srcset="img/candle-wide-lit.webp"><img class="lit" src="img/candle-lit.webp" alt="" loading="lazy" draggable="false"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <button type="button" class="wax" aria-label="Hold to book table 2, Friday, 7 pm, for two"></button>
+  </div>
+  <div class="wrap said" aria-live="polite"><p class="big">Hold to book table 2</p><p>Friday, 7 pm, for two</p></div></div>
+  <label class="wrap keep"><input type="checkbox" data-keep="Light the candle to book"><span>Keep this</span></label>
+</section>
+
+<section id="rooms">
+  <div class="wrap head"><h2>From a name to its page</h2><p>For moving between pages. Tap a place.</p></div>
+  <div class="site">
+    <ul class="wrap">
+      <li><button type="button" data-img="tall-day" data-say="Eight seats, books behind you.">Long table</button></li>
+      <li><button type="button" data-img="court" data-say="Two small tables under the tree.">Courtyard</button></li>
+      <li><button type="button" data-img="counter" data-say="Order here, or just watch.">Counter</button></li>
+      <li><button type="button" data-img="swing" data-say="One swing, one person at a time.">Swing corner</button></li>
+    </ul>
+    <div class="view" hidden><img alt="" draggable="false"><div class="wrap cap"><p></p><button type="button" class="text">All places</button></div></div>
+  </div>
+  <label class="wrap keep"><input type="checkbox" data-keep="From a name to its page"><span>Keep this</span></label>
+</section>
+
+<section id="touches">
+  <div class="wrap head"><h2>Eleven small touches</h2><p>For every button, link and form on the site. Order a coffee, then book a table.</p></div>
+  <div class="wrap two">
+    <div class="demo">
+      <nav aria-label="Sample menu"><a href="#order" aria-current="true">Order</a><a href="#book">Book</a><i></i><span class="bag" aria-live="polite">Bag <b class="roll">0</b></span></nav>
+      <div id="order">
+        <div class="line"><div><p class="dish">Filter coffee</p><p>₹70 each</p></div>
+          <div class="qty" role="group" aria-label="How many"><button type="button" aria-label="One less">−</button><b class="roll">1</b><button type="button" aria-label="One more">+</button></div></div>
+        <button type="button" class="btn green add"><span>Add to bag, ₹<b class="roll">70</b></span><span aria-hidden="true">Added</span></button>
+      </div>
+      <form id="book" novalidate>
+        <fieldset class="pick"><legend>How many people</legend><div><i></i><label><input type="radio" name="n" value="2" checked><span>2</span></label><label><input type="radio" name="n" value="3"><span>3</span></label><label><input type="radio" name="n" value="4"><span>4</span></label><label><input type="radio" name="n" value="6"><span>6</span></label></div></fieldset>
+        <div class="field"><label for="fn">Your name</label><div><input id="fn" type="text" autocomplete="off" aria-describedby="fe"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 13l5 5L20 6"/></svg></div><div class="miss"><p id="fe"></p></div></div>
+        <button type="submit" class="btn send"><span>Book a table</span><span aria-hidden="true">Booked</span><i></i></button>
+        <p class="after" role="status"></p>
+      </form>
+    </div>
+    <ol class="plain">
+      <li>A link draws its line when you touch it.</li>
+      <li>The line in the menu slides to where you are.</li>
+      <li>Every button sinks a little under your finger.</li>
+      <li>Numbers roll up or down when they change.</li>
+      <li>The price on the button follows the number.</li>
+      <li>“Add to bag” turns to “Added”, then back.</li>
+      <li>The marker slides to the choice you tap.</li>
+      <li>The line under a box thickens while you type.</li>
+      <li>A tick draws itself when the box is right.</li>
+      <li>If something is missing, a short note opens under it.</li>
+      <li>The booking button fills once, then says “Booked”.</li>
+    </ol>
+  </div>
+  <label class="wrap keep"><input type="checkbox" data-keep="Eleven small touches"><span>Keep this</span></label>
+</section>
+
+<section id="mine" class="wrap">
+  <h2>Your list</h2>
+  <p id="picked" aria-live="polite"></p>
+  <button type="button" class="btn brass" id="copy" disabled><span>Copy my list</span><span aria-hidden="true">Copied</span></button>
+</section>
+</main>
+
+<footer class="wrap">
+  <h2>Where the ideas came from</h2>
+  <p>We studied these for technique only. Every picture and line of code here is our own.</p>
+  <ul>
+    <li><a href="https://www.awwwards.com/sites/floema">Floema</a>, a picture that opens as you scroll</li>
+    <li><a href="https://www.awwwards.com/sites/era-residence">ERA Residence</a>, one room shown by day and by night</li>
+    <li><a href="https://www.awwwards.com/sites/dialed-coffee-company">Dialed Coffee Company</a>, a product slider with real weight</li>
+    <li><a href="https://tympanus.net/codrops/2026/07/17/zero-the-engineering-behind-a-defiant-interactive-narrative/">Why ZERO</a>, press and hold as a small promise</li>
+    <li><a href="https://tympanus.net/codrops/2026/02/18/joffrey-spitzer-portfolio-a-minimalist-astro-gsap-build-with-reveals-flip-transitions-and-subtle-motion/">Joffrey Spitzer</a>, a link that grows into the next title</li>
+    <li><a href="https://www.awwwards.com/sites/son-daven">Son Daven</a>, small replies to every touch</li>
+  </ul>
+</footer>
+<script src="lamps.js"></script>
+<script src="fx2.js"></script>
+</body>
+</html>

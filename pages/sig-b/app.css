@@ -1,0 +1,86 @@
+:root{--red:#8E3B2A;--plaster:#E9C9B2;--green:#1F4A3D;--brass:#D9A04A;--ink:#24150F;--milk:#F7EBD8;--paper:#F3E2D0;--in:cubic-bezier(.22,1,.36,1);--across:cubic-bezier(.65,0,.35,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--red);-webkit-text-size-adjust:100%}
+body{font:400 17px/1.45 Figtree,system-ui,sans-serif;color:var(--milk);-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;text-wrap:balance}
+
+/* the pour */
+#pour{height:320vh;height:320svh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--red)}
+.ground{display:none}
+#film{position:absolute;left:0;top:56px;width:100%;height:calc(100% - 56px - 200px)}
+header{position:absolute;inset:0 0 auto;height:56px;padding:0 20px;display:flex;justify-content:space-between;align-items:center}
+header b{font:400 21px/1 "Young Serif",serif}
+header a{padding:12px 0 12px 20px;font-weight:600;text-underline-offset:5px;text-decoration-thickness:1px}
+.say{position:absolute;left:20px;right:20px;bottom:0;height:200px;padding-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+h1{font-size:32px;line-height:1.12;max-width:11em;display:grid}h1 span{grid-area:1/1;transition:opacity .25s}.rd,.full .mv{opacity:0}.full .rd{opacity:1}
+.st{display:none}
+.brass{height:52px;padding:0 24px;background:var(--brass);color:var(--ink);font-weight:600;border-radius:4px;transition:transform .12s var(--in)}
+.brass:focus-visible{outline-color:var(--milk)}
+.brass:active{transform:scale(.97)}
+@media (max-width:899px) and (max-height:720px){#film{height:calc(100% - 56px - 168px)}.say{height:168px;padding-top:8px;gap:16px}h1{font-size:28px}}
+
+/* the book, flat */
+#menu{outline:0;color:var(--ink)}
+.js #menu{position:fixed;inset:0;height:100vh;height:100dvh;visibility:hidden;overflow:hidden;z-index:2}
+.js #menu.on{visibility:visible}
+.js .book{position:absolute;left:var(--px,0);top:var(--py,0);width:var(--bw,100%);height:var(--ph,100%)}
+.js #menu.flat{background:var(--red)}
+.js #menu:not(.flat) .book{visibility:hidden}
+.page{background:var(--paper);padding:24px 20px 16px;max-width:560px}
+.js .page{position:absolute;inset:0 auto 0 0;width:var(--pw,100%);max-width:none;visibility:hidden;display:flex;flex-direction:column;overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.js .flat .page.show{visibility:visible}
+.js .page.right{left:var(--pw)}
+h2{font-size:48px;line-height:1.05;margin-bottom:12px}
+ul{list-style:none;padding:0}
+@media (max-width:899px) and (min-height:780px){h2{font-size:80px;margin-top:20px}.page ul{margin-top:auto}.js .page nav{margin-top:0}}
+li{display:grid;grid-template-columns:1fr auto;column-gap:16px;padding:14px 0 6px;border-top:1px solid #24150f2e}
+li h3{font-size:21px;line-height:1.25}
+li p{line-height:1.4;padding:6px 0 8px;max-width:17em}
+.price{font-weight:600;text-align:right;line-height:26px}
+.add{display:flex;justify-content:flex-end;align-items:center;color:var(--red);font-weight:600;min-width:44px;white-space:nowrap;align-self:start}
+.add button{min-width:44px;height:44px;margin-top:-2px}
+.add button:last-child{text-align:right}
+.add button:first-child:not(:last-child){text-align:center}
+.add i{font-style:normal;min-width:20px;text-align:center;color:var(--ink)}
+.page nav{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;font-weight:600}
+.page nav button{height:48px}
+.page nav .next{margin-left:auto}
+.plate{padding:0;display:none}
+.plate img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+#gl.on{visibility:visible}
+#close{display:none}
+.js #close{display:block;position:absolute;top:12px;right:8px;height:48px;padding:0 12px;font-weight:600;opacity:0;transition:opacity .2s}
+.js #menu.ready #close{opacity:1}
+#order{display:none}
+.js #order{position:absolute;inset:auto 0 0;height:56px;padding:0 20px;display:flex;justify-content:space-between;align-items:center;background:var(--green);color:var(--milk);font-variant-numeric:tabular-nums;transform:translateY(100%);visibility:hidden;transition:transform .25s var(--in),visibility 0s .25s}
+.js #menu.ready.has #order{transform:none;visibility:visible;transition:transform .25s var(--in)}
+#order b{font-weight:600}
+.js .one .page{padding-bottom:calc(16px + var(--bar,0px))}
+.js.lock{overflow:hidden}
+
+@media (min-width:900px){
+  .stage{background:var(--plaster);color:var(--ink)}
+  .ground{display:block;position:absolute;inset:0;background:var(--red);transform:scaleX(.5);transform-origin:100% 0}
+  .opening .ground{transform:none;transition:transform .45s var(--across)}
+  #film{left:50%;top:0;width:50%;height:100%}
+  header{right:50%;padding:0 48px;height:96px}
+  .say{left:48px;right:calc(50% + 48px);bottom:48px;height:auto;padding:0;gap:40px}
+  h1{font-size:clamp(56px,6.25vw,80px);line-height:1.02}
+  .brass{height:56px;padding:0 28px}
+  .brass:focus-visible{outline-color:var(--ink)}
+  .js .book{outline:10px solid var(--green)}
+  .js .page{padding:40px 48px 24px}
+  .js .page.plate{padding:0;display:block;overflow:hidden}
+  .js .page:not(.plate)::after{content:"";position:absolute;inset:0 auto 0 0;width:40px;pointer-events:none;background:linear-gradient(90deg,#24150f26,#24150f00)}
+  .js .page:not(.right):not(.plate)::after{inset:0 0 0 auto;transform:scaleX(-1)}
+  .js #close{top:16px;right:32px;color:var(--milk)}
+  .js #order{inset:auto auto 0 var(--px);width:var(--bw);background:none;padding:0;transform:translateY(16px)}
+}
+@media (hover:hover){header a:hover,.page nav button:hover,.add button:hover,#close:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}.brass:hover{background:#e2ac59}}
+@media (prefers-reduced-motion:reduce){.rd{display:none}#pour{height:100vh;height:100svh}.mv{display:none}.st{display:inline}*{transition:none!important}}
+html:not(.js) #pour{height:100vh}html:not(.js) .mv,html:not(.js) .rd{display:none}html:not(.js) .st{display:inline}html:not(.js) .page nav,html:not(.js) .plate{display:none}html:not(.js) #menu{padding:20px;background:var(--paper)}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cafe video prompts</title>
+<meta name="claude:search" content="A private working page for a made-up cafe website: fifteen copy-ready Google Flow video prompts with start frames, file names and a tick for each finished clip, thirty Pinterest references sorted by website section, and what Bangalore cafe-goers say they want.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light;--plaster:#e9c9b2;--green:#1f4a3d;--ink:#24150f;--milk:#f7ebd8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--plaster);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1,h2{font-size:32px}h3{font-size:21px}p{margin:0}b{font-weight:600}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.top{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+main{max-width:1160px;margin:auto;padding:0 20px 96px}
+h1{margin-top:32px}h1+p{margin-top:8px}
+.how{margin:24px 0 0;padding-left:24px;max-width:62ch}.how li{margin-top:8px}
+section{margin-top:64px}section>p{margin-top:8px;max-width:62ch}
+#pins,#why{margin-top:96px}
+.clips{display:grid;gap:56px 64px;margin-top:32px}
+.clip{display:grid;grid-template-columns:1fr auto;gap:0 16px;align-content:start}
+.clip img{width:72px;height:128px;object-fit:cover}.clip img.wide{width:96px;height:54px}
+.clip dl{margin:8px 0 0}.clip dl div{display:flex;flex-wrap:wrap;gap:0 6px}.clip dt::after{content:":"}.clip dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.clip details,.act{grid-column:1/-1}details[open]{padding-bottom:16px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;list-style:none;width:fit-content}summary::-webkit-details-marker{display:none}
+.txt{white-space:pre-line;padding-bottom:16px;max-width:62ch}
+.act{display:flex;gap:16px;align-items:center}
+button{font:600 17px/1 Figtree,system-ui,sans-serif;height:56px;flex:1;border:0;border-radius:4px;background:var(--green);color:var(--milk);cursor:pointer;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.98)}
+label{display:flex;align-items:center;gap:12px;min-height:56px;padding-right:4px;cursor:pointer}
+input{width:28px;height:28px;margin:0;accent-color:var(--green)}
+.cols{margin-top:32px}.cols>div{break-inside:avoid;padding-bottom:40px}
+ul{list-style:none;margin:8px 0 0;padding:0}li a{display:inline-block;padding-top:12px;font-weight:600}li span{display:block}
+.cols p{margin-top:8px}.cols p a{display:inline-block;padding:10px 0}
+@media(min-width:900px){.top{aspect-ratio:auto;height:360px;object-position:50% 58%}h1{font-size:48px;margin-top:48px}.clips{grid-template-columns:1fr 1fr}.cols{columns:2;column-gap:64px}main{padding-bottom:160px}#pins,#why{margin-top:160px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<img class="top" src="img/day-wide.webp" width="1280" height="720" alt="The made-up cafe by day: a long table under paper lanterns, a wall of books and three plaster arches">
+<main>
+<h1>Fifteen video prompts</h1>
+<p>Make the first ten and every section of the site has its film. <span id="count" aria-live="polite"></span></p>
+<ol class="how">
+<li>In Flow, tap the model name, choose <b>Video</b>, then <b>Veo 3.1 Lite</b> and <b>8 seconds</b>. Google’s help page lists it at 10 credits a clip, and free accounts get 50 credits a day, so that is five clips a day.</li>
+<li>Set the shape to tall (9:16) or wide (16:9), as each clip says.</li>
+<li>If a clip names a start frame, choose <b>Frames</b> and add that picture. Add the end frame too if there is one. This keeps every clip in the same room.</li>
+<li>Copy the prompt, paste it, and keep your best take.</li>
+<li>Save it under the file name shown.</li>
+</ol>
+<section id="flow"><h2>Make these ten first</h2><div class="clips" id="first"></div></section>
+<section><h2>Five more, if you have credits left</h2><div class="clips" id="more"></div></section>
+<section id="pins"><h2>Thirty Pinterest references</h2><p>I looked at every one. They are for the mood only: the pictures belong to other people, so none goes on the site.</p><div class="cols" id="board"></div></section>
+<section id="why"><h2>What Bangalore wants from a cafe</h2><p>This is what shaped the 3D room.</p><div class="cols" id="want"></div></section>
+</main>
+<script src="ideas.js"></script>
+</body>
+</html>

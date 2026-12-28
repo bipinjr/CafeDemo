@@ -1,0 +1,24 @@
+# What the best references teach (looked at, 28 Dec 2026)
+
+Numbers are measured from the pictures: "dark" = share of the picture under 15% brightness, "lit" = share over 80%. Learn from them, ship nothing of theirs.
+
+## The best ten
+1. **Dark beams, arched windows, brick floor** (pinterest.com/pin/908460556128321686). Daylight comes from the arched windows on the left; the ceiling and the undersides of the tables stay dark. Dark 26%, lit 7%. Floor is about 40% of the frame, long narrow bricks laid across the view, slightly shiny near the window. Three materials: brick, dark wood, cream plaster. Tables are bare apart from one napkin box.
+2. **Long clay-tile room, round window** (508977195410442435). Red-clay ceiling and floor close the room like a box; the only bright thing is one round opening at the far end, so the eye goes straight there. The tile joints are thin and uneven, edges are worn, and light skims across them. One chair colour, dull green.
+3. **Bottle-green tile meets terrazzo and clay floor** (465559680245053213). Our exact palette. Finger tiles run about 1:6, glazed, each a slightly different green, with thin pale joints; a 10 cm clay skirting and a strip of terrazzo separate tile from floor. More than a third is empty wall.
+4. **Syrup on French toast** (351069733447465948). One soft window light, plain grey behind. The dish fills under a quarter of the frame. The syrup thread is the only thin bright line, so it reads as movement.
+5. **Toast in custard, hard sun** (333477547420647747). One hard light from top left, black shadow falling lower right, crust nearly burnt at the edge. Dark 17%, lit 11%. Real food has uneven colour.
+6. **Filter coffee, froth above the rim** (513903007488240419). Light from behind. Dark 58%, lit 0%. The brass is mostly dark with a few narrow highlights; froth is a dome with different bubble sizes.
+7. **One candle, one table** (608267493463882540). Dark 84%. The table is the only lit shape. The two folded napkins say "for two" without a label.
+8. **Ribbed lanterns under dark beams** (329748003989466275). Lanterns hang in a tight mass, almost touching, at mixed heights, and take the top 40% of the frame. The paper is cream, never pure white (lit 0%), and darker underneath each rib.
+9. **Wall of books, one reader** (36943659437215675). Dark 46%. Shelves run edge to edge and out of frame. Spines are mostly brown, brick and cream; books lean, gaps are few. One bottle-green chair is the only strong colour.
+10. **White chair, window shadow** (38491771811372112). One chair, one patch of window light with sharp edges, nothing else. More than two thirds is bare wall.
+
+## Compare with our 3D room
+Looked at: blender/out/lo-*.png and hero_day.png. The bones are right (beams, arches, book wall, green tile, cane chairs). What gives it away as 3D is flat light and surfaces that all shine the same amount.
+
+1. **Let the shadows go dark.** Only 2 to 4% of our day pictures (tall, wide, two, court) is under 15% brightness; the comparable cafe photos sit at 5 to 46%, and the closest match (no. 1) at 26%. Cut the fill/world light by about half, keep the left sun, and let the ceiling, the right wall behind the arches and the space under the long table fall off. Aim for 15 to 25% dark in hero, tall and two. Books, booth and swing are already there (18 to 28%).
+2. **Make the sun draw one clear shape.** In hero_day the sun is a pale smear bottom right. Use a smaller sun angle (about 0.5 to 1 degree) so the arched window lands as one readable patch across the floor and the long table end, with the window bars visible. One patch per picture, falling right.
+3. **Fix the floor: it reads as vinyl.** The blotches ignore the tile edges and nothing reflects. Give each tile its own small shift in colour and roughness, tile about 25 cm, thin sunk joints 3 to 4 mm, slightly rounded edges, roughness about 0.25 to 0.4 so windows and chair legs show as soft streaks. The floor is a third or more of tall and wide, so this pays back most per hour.
+4. **Calm the brightest and busiest things.** By day the lanterns are the whitest objects, like plastic balls: tint the paper cream, let some light through, darken the underside of each rib, and hang them closer together in one group at mixed heights. The tile rug has the strongest contrast in the room: lower it by about a third and use only cream, brick and green. Remove the bunting and the wall fans; keep one thing on that wall.
+5. **Break the copies.** Chairs sit at even spacing and the same angle, tables carry similar cups, book spines spread evenly over the rainbow. Turn each chair 3 to 15 degrees, pull two out, clear the long table to one group of three things, and shift the spines to about 70% brown, brick and cream with a few green, leaning in places with some gaps.

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tale &amp; Tumbler</title>
+<meta name="theme-color" content="#8E3B2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="app.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main id="pour">
+  <div class="stage">
+    <div class="ground"></div>
+    <canvas id="film" role="img" aria-label="Filter coffee being poured into a brass tumbler"></canvas>
+    <header><b>Tale &amp; Tumbler</b><a href="#menu" id="plain">Menu</a></header>
+    <div class="say">
+      <h1><span class="mv">Scroll to pour your coffee.</span><span class="rd" aria-hidden="true">It’s ready. What goes with it?</span><span class="st">Filter coffee in a brass tumbler.</span></h1>
+      <button class="brass" id="open" type="button">See the menu</button>
+    </div>
+  </div>
+</main>
+
+<section id="menu" aria-label="Menu" tabindex="-1">
+  <div class="book">
+    <article class="page" aria-labelledby="h0">
+      <h2 id="h0">Coffee</h2>
+      <ul>
+        <li data-p="70"><h3>Tumbler filter coffee</h3><p>Strong decoction, hot milk, sugar if you ask.</p></li>
+        <li data-p="80"><h3>Jaggery filter coffee</h3><p>Sweetened with jaggery instead of sugar.</p></li>
+        <li data-p="160"><h3>Iced coconut coffee</h3><p>Cold decoction and coconut milk over ice.</p></li>
+        <li data-p="170"><h3>Cardamom cappuccino</h3><p>Crushed green cardamom in the milk.</p></li>
+      </ul>
+      <nav><button type="button" class="next">Turn to Plates</button></nav>
+    </article>
+    <article class="page" aria-labelledby="h1">
+      <h2 id="h1">Plates</h2>
+      <ul>
+        <li data-p="240"><h3>Banana leaf French toast</h3><p>Thick bread, served on the leaf with berries.</p></li>
+        <li data-p="220"><h3>Podi butter toast and eggs</h3><p>Spiced lentil powder, butter, two eggs.</p></li>
+        <li data-p="260"><h3>Mushroom ghee roast sandwich</h3><p>Mushrooms cooked in red chilli and ghee.</p></li>
+        <li data-p="150"><h3>Curry leaf fries</h3><p>Salted, with fried curry leaves.</p></li>
+      </ul>
+      <nav><button type="button" class="prev">Back to Coffee</button><button type="button" class="next">Turn to Sweet</button></nav>
+    </article>
+    <article class="page" aria-labelledby="h2">
+      <h2 id="h2">Sweet</h2>
+      <ul>
+        <li data-p="220"><h3>Coconut tres leches</h3><p>Sponge soaked in coconut milk.</p></li>
+        <li data-p="260"><h3>Berry coffee cake</h3><p>Chocolate layers, white icing, fresh berries.</p></li>
+        <li data-p="160"><h3>Filter coffee custard</h3><p>Set custard made with strong decoction.</p></li>
+      </ul>
+      <nav><button type="button" class="prev">Back to Plates</button></nav>
+    </article>
+    <article class="page plate"><img src="room.webp" alt="The cafe in the morning, sun through three arched windows" width="560" height="760"></article>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <p id="order" role="status"><span></span><b></b></p>
+  <button type="button" id="close">Close</button>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
