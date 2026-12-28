@@ -131,7 +131,7 @@ im=Image.new('RGB',(1600,360),(36,70,58)); d=ImageDraw.Draw(im); d.rounded_recta
 d.text((800,176),'Tale & Tumbler',font=F(170),fill=(244,226,190),anchor='mm'); im.save('tex/sign.png')
 im=Image.new('RGB',(900,620),(38,34,30)); d=ImageDraw.Draw(im)
 d.text((450,70),'Today at the counter',font=F(58),fill=(240,222,188),anchor='mm')
-for i,(t,p) in enumerate([('Tumbler filter coffee','70'),('Jaggery cold brew','160'),('Banana leaf French toast','240'),('Pepper mushroom toast','260'),('Coconut tres leches','220'),('Hibiscus lemonade','150')]):
+for i,(t,p) in enumerate([('Tumbler filter coffee','70'),('Iced coconut coffee','160'),('Banana leaf French toast','240'),('Mushroom ghee roast sandwich','260'),('Coconut tres leches','220'),('Curry leaf fries','150')]):
     y=165+i*68; d.text((60,y),t,font=F(38,'fig'),fill=(236,224,204),anchor='lm'); d.text((840,y),'₹'+p,font=F(38,'fig'),fill=(226,178,100),anchor='rm')
 im.save('tex/board.png')
 # street backdrops

@@ -40,13 +40,12 @@ Only for changing the 3D room or making new pictures: Python 3.11 to 3.13 and `p
 ## What is here
 | Folder | State |
 |---|---|
-| `pages/ideas` | **Finished.** 15 Flow prompts to copy, first ten marked, and 30 Pinterest links in 8 sections, each one looked at. |
-| `pages/sig-b` | **Nearly finished, the front runner.** Scroll pours the coffee, "See the menu" turns froth to gold dust, a bottle-green book opens, pages bend under the finger, Add counts an order. Source `main.js` + `gl.js`, build with `npm run build:book`. |
-| `pages/sig-a` | **Half done.** The rival version with a brown leather book rendered in Blender (`blender/book/frames`). Page not joined to its frames yet. |
-| `pages/fx2` | **Half done.** The small page of kept effects: arch opening, day to evening, dishes, candle, room to page, small touches. Written, last checks not done. |
-| `pages/fx` | Old page with 14 effects. Kept only to borrow from. |
-| `pages/view` | **Half done.** Walk through the 3D cafe, day and night, tap a table in the plan. Code written and calmer panel started. See "3D room" below. |
-| `blender` | Source of the room, tumbler film, dishes, book. `seq/` is the tumbler film, `out/` the pictures (`st-` final, `lo-` small drafts). |
+| `pages/site` | **The site.** One page: opening with the coffee film, the menu book, three dishes, the room by day and night, table booking, order ahead, find us. `book.js` is the pour, dust and book, `gl.js` its drawing, `times.js` opening hours and booking times, `main.js` the rest. After a change: `npm run build:site`, `npm test`. |
+| `pages/view` | **Finished.** Walk through the 3D cafe, linked from the site as "Walk around inside". Build with `npm run build:view`. |
+| `pages/fx2`, `pages/fx` | Lab pages with effects, not part of the site. fx2 loads and scrolls clean at 412, 360 and 1280 wide; its effects were not tried one by one with keyboard or reduced motion. |
+| `pages/ideas` | **Finished.** 15 Flow prompts, first ten marked, and 30 Pinterest links. |
+| `blender` | Source of the room, tumbler film, dishes. `plates.py` makes the three dish pictures. |
+| `tools` | `stills.mjs` takes the site's room and table pictures from the 3D room, `shot.mjs` opens a page for screenshots, `test.mjs` checks hours and booking times. |
 
 ## 3D room
 `cafe.py` is the layout (13 x 10 m, 11 zones, each with a reason in `pages/view/main.js`), `build.py` the light and materials. The light was baked in the cloud in about 40 minutes, so don't repeat it unless the room changes: the results belong in `pages/view/3d/` (`cafe.bin`, `cafe.json`, `*_day.webp`, `*_night.webp`). If those are missing there, they come in a later commit; the last line of this file says so.
@@ -57,20 +56,27 @@ Only for changing the 3D room or making new pictures: Python 3.11 to 3.13 and `p
 - **One world:** flat drawn illustrations were dropped for rendered brass, so everything looks photographed in one place.
 - **Cut:** percent loader, letters that trade places, hanging lantern menu, endless photo wall, page peel, metre-pull game, drawn coffee story, pills, cards, glow, sticky chip strips. They were extras.
 
-## Next, in order
-1. Open `pages/sig-b` on a real phone. Fix: after the book closes nothing should sit behind it; check the dust frame, the cover should appear without covering half a word of the heading; price and row lines during a page turn. Compare with sig-a's leather book and keep one. Delete the other.
-2. Finish `fx2`: look at each effect at 412x892, then 360 and 1280 wide, keyboard and reduced motion.
-3. Finish `view`: check all 11 places against the pictures in `blender/out`, the table plan, the fallback without 3D.
-4. Room polish from `docs/REFERENCES.md` (darker shadows, one clear patch of sun, better floor). This needs a new bake, so do all five at once or leave it.
-5. Have fresh eyes judge phone screenshots: first what can go, then what can be better. Fix before showing.
-6. Build the site itself from `docs/SITE-PLAN.md` as one static page, using sig-b for the menu and the view's plan for booking.
-7. Add the Flow films when they arrive, with the matching still as the first frame.
-8. Going online waits for the owner's yes.
+## Where it stands
 
-## Honest weak spots
-- Dishes look a little computer-made, the cakes most. Show three at most, or wait for the films.
-- Nothing has run on a real mid-range Android yet, only a simulated phone on a computer.
-- The Flow prompts have not been run in Flow.
-- The 17 motion sites behind the effects were read about; 19 cafe and hotel sites were seen as still pictures, none watched moving.
+### Done
+- The site in `pages/site`, checked in simulated Chrome at 412x892, 360x640 and 1280x800: no sideways scroll, no console errors. Also checked: keyboard, reduced motion, no WebGL, and the page without JavaScript (menu readable, booking off).
+- The paper menu book won over the leather one, which is deleted (it is still in git history).
+- New dish pictures on the cafe's own table. The old ones looked computer-made.
+- 3D room: black patches in the baked light repaired, lanterns glow amber at night, the slow-phone protection works again (a wrong check kept it off), the chalkboard lists the same dishes and prices as the menu, wording speaks to guests.
+- All 11 places looked at by day, plus the picture version for phones without 3D.
 
-**State of the renders in this commit:** tumbler film 32 of 48 frames, night light and final room pictures still rendering. They follow in later commits.
+### Half done
+- Room polish from `docs/REFERENCES.md` (darker shadows, one patch of sun, better floor) needs a new light bake. Left alone on purpose.
+- Flow films are not made yet, so nothing on the site waits for them.
+- A search preview picture and the final web address are left for the day it goes online.
+
+### Needs the owner
+1. **GitHub sign-in**, if the newest commits are not on GitHub: run `git push` once and sign in when the window opens.
+2. **This repository is public.** If it should be private, change it in the repository's settings on GitHub.
+3. **Try it on a real mid-range Android phone**, above all the coffee turning into the book and the 3D room.
+4. A yes before anything goes online.
+
+### Worth knowing
+- `blender/fix_light.py` has already run on `pages/view/3d/cafe.bin`. Run it again only after a fresh `cafe.bin` is exported, then `node tools/stills.mjs`.
+- The address, hours, dishes and prices are made up. The menu lives in `pages/site/index.html`, the hours in `pages/site/times.js`.
+- On page one the coffee pours by itself once a visit. The gold dust also plays once a visit, after that the book opens quickly.

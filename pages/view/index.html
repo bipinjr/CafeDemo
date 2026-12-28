@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Walk through the cafe</title>
+<title>Walk around inside, Tale &amp; Tumbler</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#8e3b2a">
@@ -18,7 +18,9 @@ button:active{transform:scale(.97)}
 .open #stage{clip-path:inset(0 0 0 0 round 0);opacity:1;transition:clip-path .9s cubic-bezier(.65,0,.35,1),opacity .2s}
 #gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl:focus-visible{outline-offset:-6px;outline-color:var(--milk)}
 #ring{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border:3px solid var(--milk);border-radius:50%;pointer-events:none;opacity:0}
-#mode,#tables button{background:var(--plaster);border-radius:4px;padding:0 16px;font-weight:600}
+#home,#mode,#tables button{background:var(--plaster);border-radius:4px;padding:0 16px;font-weight:600}
+#home{position:absolute;left:20px;top:calc(20px + env(safe-area-inset-top));line-height:48px;color:inherit;text-decoration:none}
+#nogl a{color:var(--milk);display:inline-block;line-height:48px}
 #mode{position:absolute;right:20px;top:calc(20px + env(safe-area-inset-top))}
 #hint{position:absolute;left:0;right:0;bottom:20px;margin:0 auto;width:max-content;max-width:calc(100% - 40px);background:var(--ink);color:var(--milk);border-radius:4px;padding:8px 16px;pointer-events:none;transition:opacity .25s}
 .used #hint,.isplan #hint{opacity:0}
@@ -26,13 +28,13 @@ button:active{transform:scale(.97)}
 .open #panel{transform:none;transition:transform .6s var(--in) .3s}
 h1{font:400 32px/40px "Young Serif",serif;margin:0}#panel p{margin:4px 0 0;text-wrap:pretty}
 .acts{display:flex;gap:28px;align-items:center}.acts button{font-weight:600}.acts button:not(#go){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-#go{margin-left:auto;background:var(--brass);border-radius:4px;padding:0 24px}
+#go{margin-left:auto;background:var(--oxide);color:var(--milk);border-radius:4px;padding:0 24px}
 #tables{position:fixed;left:-9999px;top:20px;width:264px;max-height:calc(100% - var(--panel) - 40px);overflow:auto;display:none;gap:2px;z-index:3}
 .isplan #tables{display:grid}#tables:focus-within{left:20px}#tables button{text-align:left}#tables button[aria-pressed=true]{background:var(--ink);color:var(--milk)}#tables :focus-visible{outline-offset:-3px}
 #load{position:fixed;inset:0;color:var(--milk);display:grid;place-content:center;gap:24px;text-align:center}#load b{font:400 32px/40px "Young Serif",serif}#load div{height:4px;background:#5f2519}#bar{display:block;height:100%;background:var(--milk);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s}
 .open #load{visibility:hidden}
 #nogl{position:fixed;inset:0 0 var(--panel);overflow:auto;padding:20px;background:var(--oxide)}#nogl img{width:100%;max-width:900px;display:block;margin:0 0 20px}.nogl #stage{display:none}.nogl #tables{position:static;display:grid;width:auto;max-width:900px;max-height:none}
-@media(min-width:800px){:root{--panel:112px}#panel{flex-direction:row;align-items:center;padding:16px 40px}.acts{gap:32px;flex:none}#mode{right:40px;top:32px}#hint{bottom:32px}#tables:focus-within{left:40px;top:32px}}
+@media(min-width:800px){:root{--panel:112px}#panel{flex-direction:row;align-items:center;padding:16px 40px}.acts{gap:32px;flex:none}#mode{right:40px;top:32px}#home{left:40px;top:32px}#hint{bottom:32px}#tables:focus-within{left:40px;top:32px}}
 @media(max-height:520px){:root{--panel:88px}#panel{flex-direction:row;align-items:center;padding:8px 20px}h1{font-size:21px;line-height:24px}.acts{flex:none}}
 @media(prefers-reduced-motion:reduce){*,.open #stage,.open #panel{transition:opacity .2s!important}#stage{clip-path:none}button:active{transform:none}}
 </style>
@@ -43,10 +45,11 @@ h1{font:400 32px/40px "Young Serif",serif;margin:0}#panel p{margin:4px 0 0;text-
 <div id="stage">
 <canvas id="gl" tabindex="0" role="application" aria-label="The cafe in 3D. Drag to look around, tap the floor to walk. Arrow keys work too."></canvas>
 <div id="ring" aria-hidden="true"></div>
+<a id="home" href="../site/">Back</a>
 <button id="mode" type="button">See the evening</button>
 <p id="hint">Drag to look, tap the floor to walk</p>
 </div>
-<div id="nogl" hidden><img data-src="3d/still-day.webp" alt="The cafe by day: a long table on a patterned rug, paper lanterns and a wall of books"><img data-src="3d/still-night.webp" alt="The same room in the evening, lit by the lanterns"></div>
+<div id="nogl" hidden><a href="../site/">Back to Tale &amp; Tumbler</a><img data-src="3d/still-day.webp" alt="The cafe by day: a long table on a patterned rug, paper lanterns and a wall of books"><img data-src="3d/still-night.webp" alt="The same room in the evening, lit by the lanterns"></div>
 <div id="tables" role="group" aria-label="Tables"></div>
 <section id="panel" aria-label="Where you are">
 <div aria-live="polite"><h1 id="title">Front door</h1><p id="line"></p></div>

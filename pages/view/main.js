@@ -1,3 +1,4 @@
+import { isNight } from '../site/times.js';
 import { WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, ShaderMaterial, Mesh, Vector2, Vector3, TextureLoader, RepeatWrapping, ClampToEdgeWrapping, LinearMipmapLinearFilter, LinearFilter, DoubleSide, FrontSide, AgXToneMapping, SRGBColorSpace, NoColorSpace, AdditiveBlending, Points, SphereGeometry, CylinderGeometry, BackSide, Sphere } from 'three';
 
 const $ = s => document.querySelector(s), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -120,15 +121,15 @@ const swap = i => { meshes.forEach(m => m.material = m.userData.M[i]); dirty = t
 
 /* ---------- places: stand at p (x,y in metres), look at t */
 const ZONES = [
-  { n: 'Front door', p: [2.9, .95], t: [6.7, 1.15, 6.4], d: 'Guests see the whole room from the first step.' },
-  { n: 'Counter', p: [3.35, 2.75], t: [.7, 1.25, 5.7], d: 'Order, pay and collect in one line.' },
-  { n: 'Pickup shelf', p: [2.0, 2.65], t: [.1, 1.0, 1.35], d: 'Riders wait by the door, away from tables.' },
-  { n: 'Window seats', p: [6.3, 3.1], t: [5.6, .95, .3], d: 'Best daylight, and a view of the street.' },
-  { n: 'Laptop bar', p: [8.6, 2.45], t: [9.8, 1.05, .35], d: 'Laptops get their own seats and plugs.' },
-  { n: 'Swing corner', p: [10.2, 2.35], t: [12.5, 1.25, 1.35], d: 'The spot guests will photograph.' },
+  { n: 'Front door', p: [2.9, .95], t: [6.7, 1.15, 6.4], d: 'The whole room, from the first step in.' },
+  { n: 'Counter', p: [3.35, 2.75], t: [.7, 1.25, 5.7], d: 'Order, pay and pick up here.' },
+  { n: 'Pickup shelf', p: [2.0, 2.65], t: [.1, 1.0, 1.35], d: 'Orders made ahead wait here, by the door.' },
+  { n: 'Window seats', p: [6.3, 3.1], t: [5.6, .95, .3], d: 'The best daylight, and the street outside.' },
+  { n: 'Laptop bar', p: [8.6, 2.45], t: [9.8, 1.05, .35], d: 'Stools with a plug at every seat.' },
+  { n: 'Swing corner', p: [10.2, 2.35], t: [12.5, 1.25, 1.35], d: 'Two people fit, if they like each other.' },
   { n: 'Courtyard', p: [9.75, 4.15], t: [11.9, 1.25, 6.6], d: 'Open sky, a tree, and dogs are welcome.' },
   { n: 'Tables for two', p: [7.35, 2.6], t: [8.6, 1.0, 5.6], d: 'Quiet seats beside the arches.' },
-  { n: 'Reading lounge', p: [4.15, 7.0], t: [6.1, 1.15, 9.4], d: 'Soft chairs, so people order a second cup.' },
+  { n: 'Reading lounge', p: [4.15, 7.0], t: [6.1, 1.15, 9.4], d: 'Soft chairs. Take any book off the wall.' },
   { n: 'Family booth', p: [3.45, 6.95], t: [1.2, 1.0, 9.2], d: 'A sofa corner big enough for seven.' },
   { n: 'Party corner', p: [9.65, 8.35], t: [12.0, 1.0, 9.05], d: 'Birthdays for eight, a little out of the way.' }
 ];
@@ -195,7 +196,7 @@ function panel() {
   const set = (b, t) => { b.hidden = !t; if (t) b.textContent = t; };
   if (picked) {
     title.textContent = picked.name; const s = picked.seats === 1 ? 'Seats one.' : `Seats ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][picked.seats]}.`;
-    line.textContent = held ? 'This is a demo, so nothing was sent. On the real site this opens WhatsApp to the cafe.' : `${s} ${WHY[picked.name] || ''}`; set(back, plan ? 'Other tables' : 'Close'); set(next, ''); set(go, held ? '' : 'Hold this table');
+    line.textContent = held ? 'This is a sample, so nothing was really booked.' : `${s} ${WHY[picked.name] || ''}`; set(back, plan ? 'Other tables' : 'Close'); set(next, ''); set(go, held ? '' : 'Book this table');
   } else if (plan) { title.textContent = 'Pick a table'; line.textContent = 'Tap one and its candle lights.'; set(back, 'Walk inside'); set(next, ''); set(go, ''); }
   else { const z = ZONES[zone]; title.textContent = z.n; line.textContent = z.d; set(back, 'Previous'); set(next, 'Next'); set(go, 'Book a table'); }
   document.querySelectorAll('#tables button').forEach(b => b.setAttribute('aria-pressed', !!picked && b.dataset.id === picked.id));
@@ -213,7 +214,7 @@ function ui() {
   };
   // swipe the panel to step through the places
   let sx = null; const pn = $('#panel'); pn.addEventListener('pointerdown', e => { sx = [e.clientX, e.clientY]; }); pn.addEventListener('pointerup', e => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (!plan && !picked && Math.abs(dx) > 48 && Math.abs(dy) < 40) goZone(zone + (dx < 0 ? 1 : -1)); }); pn.addEventListener('pointercancel', () => { sx = null; });
-  const h = new Date().getHours(); setNight(h >= 18 || h < 6, true); $('#mode').onclick = () => setNight(!night); panel();
+  setNight(isNight(Date.now()), true); $('#mode').onclick = () => setNight(!night); panel();
 }
 
 /* ---------- frame */
