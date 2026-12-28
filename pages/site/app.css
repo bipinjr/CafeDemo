@@ -193,3 +193,8 @@ dialog li .price{min-width:52px}
 html:not(.js) #menu{max-width:720px}html:not(.js) .page nav,html:not(.js) #form,html:not(.js) #film{display:none}html:not(.js) .page li{display:block}
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 html:not(.js) .page li::after{content:"₹" attr(data-p);font-weight:600}
+.top a,.links button,.js #close{min-width:44px}
+/* keeps the top links readable where the brass rim passes behind them */
+#opening::after{content:"";position:absolute;inset:0 0 auto;height:112px;background:linear-gradient(#4a1a10e6,#4a1a1000);pointer-events:none;transition:opacity .2s}
+.opening #opening::after{opacity:0}
+@media (min-width:900px){#opening::after{left:50%}}
