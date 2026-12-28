@@ -28,7 +28,7 @@ for (const [name, [w, h, p0, t0, fov, night]] of Object.entries(S)) {
     console.log(JSON.stringify(at));
     for (const [id, , , x, y] of at) { // the same plan with one candle lit, cut to a square round that table
       await p.evaluate(id => { const c = window.__cafe; c.pick(c.tables().find(q => q.id === id)); c.U.uDim.value = 0; const o = c.cam; if (!c.w) { c.w = 1; c.cam = k => { o(k); c.U.uDim.value = 0; c.U.uPI.value *= 1.5; }; } }, id);
-      await p.waitForTimeout(3500); const s = 176, r = path.join(tmp, id + '.png'); await p.screenshot({ path: r, clip: { x: w / 200 * x - s / 2, y: h / 200 * y - s / 2, width: s, height: s } }); webp(r, 'lit-' + id.toLowerCase());
+      await p.waitForTimeout(3500); const s = 176, cx = Math.max(0, Math.min(w / 2 - s, w / 200 * x - s / 2)), cy = Math.max(0, Math.min(h / 2 - s, h / 200 * y - s / 2)), r = path.join(tmp, id + '.png'); await p.screenshot({ path: r, clip: { x: cx, y: cy, width: s, height: s } }); webp(r, 'lit-' + id.toLowerCase()); console.log('   left', (cx / w * 200).toFixed(1), 'top', (cy / h * 200).toFixed(1), 'centre', ((w / 200 * x - cx) / s * 100).toFixed(0), ((h / 200 * y - cy) / s * 100).toFixed(0));
     }
   }
   await close();

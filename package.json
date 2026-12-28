@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node tools/serve.mjs",
     "build:view": "esbuild pages/view/main.js --bundle --minify --format=esm --define:DEV=false --outfile=pages/view/app.js",
+    "test": "node tools/test.mjs",
     "build:site": "esbuild pages/site/main.js --bundle --minify --format=esm --outfile=pages/site/app.js"
   },
   "dependencies": { "three": "0.180.0" },

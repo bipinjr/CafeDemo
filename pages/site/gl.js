@@ -26,7 +26,7 @@ uniform sampler2D uF,uK,uG,uM;  // front, back, grain, foil mask
 uniform vec4 uO;                // material: 0 paper 1 board 2 film 3 flat colour ; time ; foil ; alpha
 uniform vec2 uS;uniform vec4 uD;uniform vec2 uPx;
 varying vec2 vT;varying vec3 vN;varying float vZ;varying vec2 vP;
-float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){
   if(uS.y>.5){if(vZ<1.)discard;gl_FragColor=vec4(.075,.035,.02,1.)*uO.w*smoothstep(1.,26.,vZ);return;}
   if(uO.x>1.5){                 // the coffee comes apart, grain by grain
