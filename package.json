@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node tools/serve.mjs",
     "build:view": "esbuild pages/view/main.js --bundle --minify --format=esm --define:DEV=false --outfile=pages/view/app.js",
-    "build:book": "esbuild pages/sig-b/main.js --bundle --minify --format=esm --outfile=pages/sig-b/app.js"
+    "build:site": "esbuild pages/site/main.js --bundle --minify --format=esm --outfile=pages/site/app.js"
   },
   "dependencies": { "three": "0.180.0" },
   "devDependencies": { "esbuild": "^0.28.2", "playwright-core": "^1.66.1" }

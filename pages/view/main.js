@@ -2,7 +2,7 @@ import { WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribut
 
 const $ = s => document.querySelector(s), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-const DEV_ = typeof DEV !== 'undefined';
+const DEV_ = typeof DEV !== 'undefined' && DEV; // true only for tools/stills.mjs
 const cv = $('#gl'), stage = $('#stage'); let renderer = null, H, W = 1, Hh = 1;
 try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = AgXToneMapping; renderer.outputColorSpace = SRGBColorSpace; } catch { /* the picture page takes over below */ }
 let dpr = Math.min(devicePixelRatio || 1, 1.75);
@@ -233,6 +233,7 @@ function frame(t) {
     if (path) { pathT = Math.min(1, pathT + dt / dur); const s = ease(pathT) * pathL, { R, L } = path; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const u = clamp((s - L[i - 1]) / Math.max(1e-4, L[i] - L[i - 1])); pos.x = lerp(R[i - 1][0], R[i][0], u); pos.z = -lerp(R[i - 1][1], R[i][1], u); if (endLook) { const hd = Math.atan2(-(R[i][0] - R[i - 1][0]), R[i][1] - R[i - 1][1]), w = ease(clamp((pathT - .25) / .75)); const a = pathL > 2.2 && pathT < .5 ? near(tgt.yaw, lerp(hd, near(hd, endLook.yaw), w)) : near(tgt.yaw, endLook.yaw); tgt.yaw = lerp(tgt.yaw, a, 1 - Math.exp(-dt * 3.4)); tgt.pitch = lerp(tgt.pitch, endLook.pitch, 1 - Math.exp(-dt * 3)); } if (pathT >= 1) path = null; } else if (endLook) { tgt.yaw = lerp(tgt.yaw, near(tgt.yaw, endLook.yaw), 1 - Math.exp(-dt * 4)); tgt.pitch = lerp(tgt.pitch, endLook.pitch, 1 - Math.exp(-dt * 4)); if (Math.abs(near(tgt.yaw, endLook.yaw) - tgt.yaw) < .002) endLook = null; }
     const k = RM ? 1 : 1 - Math.exp(-dt * 11); look.yaw = lerp(look.yaw, tgt.yaw, k); look.pitch = lerp(look.pitch, tgt.pitch, k); cam.position.copy(pos); f3.set(-Math.sin(look.yaw) * Math.cos(look.pitch), Math.sin(look.pitch), -Math.cos(look.yaw) * Math.cos(look.pitch)).add(pos); cam.up.set(0, 1, 0); cam.lookAt(f3); if (Math.abs(cam.fov - fov) > .05) { cam.fov = lerp(cam.fov, fov, .2); cam.updateProjectionMatrix(); }
   }
+  if (DEV_ && window.__cafe.cam) window.__cafe.cam(cam);
   markT = Math.max(0, markT - dt * 1.5); if (markT > 0 && !plan) { ndc.copy(mk).project(cam); if (ndc.z < 1) { ring.style.opacity = markT; ring.style.transform = `translate(${(ndc.x * .5 + .5) * innerWidth}px,${(-ndc.y * .5 + .5) * innerHeight}px) scale(${1.5 - markT * .6},${(1.5 - markT * .6) * .42})`; } } else ring.style.opacity = 0;
   // draw only when something changed: a still room costs the battery nothing
   cam.updateMatrixWorld(); const E = cam.matrixWorld.elements, key = [E[0], E[2], E[8], E[9], E[10], E[12], E[13], E[14], cam.fov, U.uMix.value, U.uDim.value].reduce((a, v) => a * 31.7 % 1e6 + v * 1000, 7);
@@ -244,5 +245,5 @@ async function pictures() { // no 3D on this phone: the same places in pictures,
   document.body.classList.add('nogl', 'open'); renderer = null; $('#nogl').hidden = false; document.querySelectorAll('#nogl img').forEach(i => { i.src = i.dataset.src; }); $('#nogl').append($('#tables')); $('#mode').hidden = true;
   try { H = H || await (await fetch('3d/cafe.json')).json(); ui(); back.hidden = next.hidden = true; title.textContent = 'Tale & Tumbler'; line.textContent = 'This phone can’t show the 3D room. Here it is in pictures.'; } catch { $('#panel').hidden = true; }
 }
-if (DEV_) window.__cafe = { goZone, setPlan, pick, setNight, place, ZONES, U, EXP, draw: () => { dirty = true; }, get H() { return H; }, info: () => ({ ...renderer.info.render, programs: renderer.info.programs.length, dpr }) };
+if (DEV_) window.__cafe = { cam: null, tables: () => H.tables, setFov: v => { fov = v; dirty = true; }, goZone, setPlan, pick, setNight, place, ZONES, U, EXP, draw: () => { dirty = true; }, get H() { return H; }, info: () => ({ ...renderer.info.render, programs: renderer.info.programs.length, dpr }) };
 if (renderer) boot().catch(e => { console.error(e); pictures(); }); else pictures();
