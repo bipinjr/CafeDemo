@@ -30,7 +30,7 @@ export function shut() { for (const d of $$('dialog[open]')) d.close(); }
 export function start(x) {
   X = x; fill(); $('#bar').onclick = tray; $('#open').onclick = () => $('#nav').showModal();
   hold($('#place'), () => { const w = $('#when').value.toLowerCase(), t = rs(sum()); $('#tray .ask').hidden = true; $('#tray .thanks').hidden = false; const h = $('#tray .thanks h2'); h.textContent = `Ready ${w}. Pay ${t} at the counter.`; h.focus(); order = {}; keep.set('order', order); fill(); });
-  for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('.shut')) d.close(); });
+  for (const d of $$('dialog')) { let out; d.addEventListener('pointerdown', e => { out = e.target === d; }); d.addEventListener('click', e => { if ((out && e.target === d) || e.target.closest('.shut')) d.close(); }); }
   document.addEventListener('click', e => { const a = e.target.closest('[data-add]'); if (a) put(a.dataset.add, 1, a); const n = e.target.closest('[data-note]'); if (n) $('#note').textContent = n.dataset.note; const s = e.target.closest('[data-sound]'); if (s) import('./sound.js').then(m => { const on = m.toggle(); $$('[data-sound]').forEach(b => { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', on); }); }); });
   if (matchMedia('(hover:hover)').matches) cursor(); else addEventListener('pointerdown', ripple, { passive: true });
 }

@@ -58,17 +58,19 @@ function frame(now) {
   }
   // the room is drawn whenever any of it can be seen
   if (W?.on && hole > .01 && root.classList.contains('in')) {
-    if (isHome) { flight(p, W.cam, mouse.x, mouse.y, t); view.eye.copy(W.cam.position); W.cam.getWorldDirection(view.aim).multiplyScalar(3).add(view.eye); light = night(p); view.t = 1; } else stand(dt, t);
+    if (isHome) { flight(p, W.cam, mouse.x, mouse.y, t); rise(W.cam); view.eye.copy(W.cam.position); W.cam.getWorldDirection(view.aim).multiplyScalar(3).add(view.eye); light = night(p); view.t = 1; } else stand(dt, t);
     W.U.uMix.value = light; W.draw(t);
   }
   if (sk && sk.hole < 3.3) { const z = S.size(w, h), sc = 12.3 / 11; Object.assign(sk, { mx: mouse.x, my: mouse.y, px: hover ? mouse.x * z.vw / 2 : 99, py: mouse.y * z.vh / 2, vel }); R.clearDepth(); S.draw(sk, t); if (page !== 'menu') for (const n in S.food) if (n !== 'burger') S.food[n].visible = false; R.render(S.scene, S.cam); }
   ui.tick(p, page, W?.on && hole > 3 ? W.cam : null);
 }
 const DARK = [new Color('#17131c'), new Color('#1f1927')], q1 = new Vector3(), q2 = new Vector3();
+// on a phone the words sit low, so the middle of the picture moves up to the part you can see
+const rise = c => { const w = innerWidth, h = innerHeight; if (small()) c.setViewOffset(w, h, 0, h * (page === 'home' ? .1 : .2), w, h); else c.clearViewOffset(); };
 function stand(dt, t) {
   const c = W.cam; if (view.t < 1 && view.to) { view.t = calm ? 1 : Math.min(1, view.t + dt / view.sec); const e = view.t * view.t * (3 - 2 * view.t); view.eye.lerpVectors(view.from.eye, view.to.eye, e); view.eye.y += Math.sin(e * Math.PI) * view.lift; view.aim.lerpVectors(view.from.aim, view.to.aim, e); light = lerp(view.from.light, view.to.light, e); }
   const k = 1 - Math.exp(-dt * 8); look.yaw = lerp(look.yaw, look.ty, k); look.pitch = lerp(look.pitch, look.tp, k); look.fov = lerp(look.fov, look.tf, k);
-  c.fov = clamp((small() ? 68 : 48) - look.fov, 16, 80); c.updateProjectionMatrix(); c.position.copy(view.eye); if (!calm) c.position.y += Math.sin(t * .6) * .008; c.lookAt(view.aim); c.rotation.order = 'YXZ'; c.rotation.y += look.yaw - mouse.x * .05; c.rotation.x = clamp(c.rotation.x + look.pitch + mouse.y * .03, -1.4, 1.3); c.rotation.z = 0;
+  c.fov = clamp((small() ? 68 : 48) - look.fov, 16, 80); rise(c); c.position.copy(view.eye); if (!calm) c.position.y += Math.sin(t * .6) * .008; c.lookAt(view.aim); c.rotation.order = 'YXZ'; c.rotation.y += look.yaw - mouse.x * .05; c.rotation.x = clamp(c.rotation.x + look.pitch + mouse.y * .03, -1.4, 1.3); c.rotation.z = 0;
 }
 export function goTo(eye, aim, sec = 1.8, dark = view.to?.light ?? light) { view.aim = W ? W.cam.getWorldDirection(q1).multiplyScalar(eye.distanceTo(aim)).add(W.cam.position).clone() : view.aim; look.yaw = look.ty = look.pitch = look.tp = look.tf = 0; view.from = { eye: view.eye.clone(), aim: view.aim.clone(), light }; view.to = { eye: eye.clone(), aim: aim.clone(), light: dark }; view.t = 0; view.sec = sec; view.lift = Math.min(.35, view.eye.distanceTo(eye) * .04); }
 export const setLight = v => { if (view.to) view.to.light = v; if (view.t >= 1) light = v; };

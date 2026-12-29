@@ -87,3 +87,5 @@ dialog{border:0;padding:24px;color:#fff;background:var(--ink)}dialog::backdrop{b
 .still [data-page=book] .one{background-image:url(stills/book.webp)}
 .still [data-page=find] .one{background-image:url(stills/find.webp)}
 .still [data-page=secret] .one{background-image:url(stills/secret.webp)}
+#form{grid-template-columns:repeat(6,1fr);gap:10px}#form .third{grid-column:span 2}#form .key{grid-column:span 4}#form .plain{grid-column:span 2;justify-content:center}
+@media (max-width:699px){.one .card{padding:18px;gap:10px}.one .card h1{font-size:25px}#form select{min-height:44px;padding:0 4px}#form{gap:8px 10px}#form .key{min-height:46px}}
