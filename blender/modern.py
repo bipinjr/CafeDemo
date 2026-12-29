@@ -1,7 +1,7 @@
 """The modern cafe, as one open cutaway you can walk around: roastery bar, long table, glasshouse with a tabebuia in bloom, record lounge.
 Metres. x runs west to east 0..13, y from the street 0 to the back wall 10. Groups: A walls and floors, F big furniture (both baked to pictures), V small things (baked per point), B lamps, G glass."""
 from prim import *
-import json, os, bpy
+import json, os, sys, bpy
 from mathutils import noise
 pi = math.pi; H = 3.4
 MATS.update({'cement': ('cement', (3, 3), .32, 0), 'conc': ('conc', (2.4, 2.4), .8, 0), 'paver': ('paver', (1.6, 1.6), .75, 0), 'tile': ('tile', (.6, .6), .12, 0), 'ash': ('ash', (1.5, .75), .45, 0), 'mboard': ('mboard', (1, 1), .5, 0), 'steel': (None, (1, 1), .3, 1), 'neon': (None, (1, 1), .5, 0), 'glass': (None, (1, 1), .05, 0)})
@@ -99,6 +99,7 @@ def ice(M, r, z, n=5, tint=hexc('dfe9ea')):
     for i in range(n): a = i * 2.4; soft('V', 'gloss', .026, .026, .026, .005, tint, M @ T(r * .5 * math.cos(a) * (i > 0), r * .5 * math.sin(a) * (i > 0), z + R(-.004, .007), R(0, 3), rx=R(-.7, .7), ry=R(-.7, .7)), 2)
 SHOW = []
 def show(id, x, y, z, look): SHOW.append(dict(id=id, p=[x, y, z], h=look))
+CLOSE = os.path.basename(sys.argv[0]) == 'dishes.py'  # finer croissant for close-ups; the room keeps the one its light was baked on
 def hero(x0, y, z):
     s = .62; x = x0; M = T(x, y, z)
     glassware(M, .031, .042, .15); drink(M, .031, .042, .15, [(0, MILK), (.34, MILK), (.62, hexc('b07a4c')), (1, hexc('4a2411'))]); ice(M, .036, .137); tube('V', 'steel', [(.006, .0, .02), (.03, .008, .2)], .0032, 8, STL, M); show('latte', x, y, z, .09)
@@ -117,8 +118,9 @@ def hero(x0, y, z):
     x = x0 + 4 * s; M = T(x, y, z); lathe('V', 'gloss', [(.06, 0), (.085, .005), (.108, .016), (.106, .019), (.08, .01), (0, .008)], 48, WHT, M, cap=False)  # croissant
     n, k = 84, 22; V = []; F = []; C = []
     for i in range(n):
-        t = i / (n - 1) * 2 - 1; a = t * 1.25; seg = (abs(t) * 4.2 + .15) % 1; r = .040 * (1 - abs(t) ** 2.3) ** .62 * (1.02 + .17 * (1 - seg) - .06) + .004; c = np.array([.074 * math.sin(a), .058 * math.cos(a) - .044, .010]); d = np.array([math.sin(a), math.cos(a), 0])
+        t = i / (n - 1) * 2 - 1; a = t * 1.25; seg = (abs(t) * 4.2 + .15) % 1; r = .040 * (1 - abs(t) ** 2.3) ** .62 * (1.02 + (.11 if CLOSE else .17) * (1 - seg) - .06) + .004; c = np.array([.074 * math.sin(a), .058 * math.cos(a) - .044, .010]); d = np.array([math.sin(a), math.cos(a), 0])
         for j in range(k): q = 2 * pi * j / k; w = 1 + .035 * noise.noise((t * 9, math.cos(q) * 2, math.sin(q) * 2)); V.append(tuple(c + d * r * w * math.cos(q) + np.array([0, 0, r * .92 * (1 + w * math.sin(q))])))
+    if CLOSE: F += [tuple(range(k)), tuple((n - 1) * k + j for j in range(k))[::-1]]; C += [hexc('8a4312')] * 2
     for i in range(n - 1):
         seg = (abs((i + .5) / (n - 1) * 2 - 1) * 4.2 + .15) % 1; col = mixc(hexc('8a4312'), hexc('dd9a45'), min(1, seg * 1.5) * .85 + .1)
         for j in range(k): F.append((i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j)); C.append(mixc(col, hexc('5e2a0c'), .3 * max(0, math.sin(2 * pi * j / k))))

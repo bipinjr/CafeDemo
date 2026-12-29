@@ -34,7 +34,7 @@ I = T(0, 0, 0)
 lathe('V', 'gloss', [(.035, 0), (.055, .003), (.078, .014), (.084, .02), (.082, .023), (.05, .012), (0, .010)], 64, hexc('f7a3c0'), I, cap=False)
 lathe('V', 'gloss', [(.024, .012), (.034, .018), (.047, .040), (.0525, .068), (.0515, .0705), (.049, .068), (.043, .040), (.03, .022), (0, .02)], 64, hexc('f7a3c0'), I, cap=False)
 tube('V', 'gloss', [(.048, 0, .060), (.066, 0, .062), (.074, 0, .052), (.070, 0, .038), (.046, 0, .034)], .0052, 10, hexc('f7a3c0'), I)
-n, k = 96, 34; V = [(0, 0, .062)] + [(.0482 * r / k * math.cos(2 * pi * j / n), .0482 * r / k * math.sin(2 * pi * j / n), .062 + .0016 * (r / k) ** 8) for r in range(1, k + 1) for j in range(n)]
+n, k = 180, 60; V = [(0, 0, .062)] + [(.0482 * r / k * math.cos(2 * pi * j / n), .0482 * r / k * math.sin(2 * pi * j / n), .062 + .0016 * (r / k) ** 8) for r in range(1, k + 1) for j in range(n)]
 def art(x, y):  # leaves of milk either side of a stem
     x, y = x / .046, y / .046; r = math.hypot(x, y)
     if r > .95: return 0
@@ -53,15 +53,19 @@ def lump(z, r, h, col, seed, amp=.10, frill=0, n=96, mat='gloss', top=1.0, cols=
         for j in range(n): F.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j)); C.append(mixc(col, cols or col, .5 + .5 * noise.noise((i * 1.3 + seed, math.cos(2 * pi * j / n) * 7, math.sin(2 * pi * j / n) * 7))))
     emit('V', mat, V, F, W3, I, smooth=True); tints('V', mat, C)
 lathe('V', 'gloss', [(.06, 0), (.095, .004), (.122, .014), (.121, .018), (.09, .010), (0, .008)], 72, INK, I, cap=False)
-lump(.010, .056, .020, hexc('c98338'), 1, .03, cols=hexc('b56d28')); lump(.027, .058, .004, hexc('f0d8a4'), 1, .03)
-lump(.029, .068, .004, hexc('5f9a35'), 3, .16, .0045, cols=hexc('8fc152')); lump(.034, .055, .006, hexc('c8321f'), 5, .02, cols=hexc('dd5a3a'))
-for z in (.041, .055): lump(z, .064, .011, hexc('3a1a0d'), z * 100, .16, .0012, cols=hexc('6b3518')); 
-for z, a in ((.0525, .3), (.0665, 1.0)):  # cheese, melting over the edge
-    N_ = 26; V = [];
+take('burger0')
+lump(.010, .056, .020, hexc('c98338'), 1, .03, cols=hexc('b56d28')); lump(.027, .058, .004, hexc('f0d8a4'), 1, .03); take('burger1')
+lump(.029, .068, .004, hexc('5f9a35'), 3, .16, .0045, cols=hexc('8fc152')); take('burger2'); lump(.034, .055, .006, hexc('c8321f'), 5, .02, cols=hexc('dd5a3a'))
+take('burger3')
+def cheese(z, a):  # melting over the edge
+    N_ = 26; V = []
     for i in range(N_):
         for j in range(N_): x = (i / (N_ - 1) - .5) * .118; y = (j / (N_ - 1) - .5) * .118; r = math.hypot(x, y); d = max(0, r - .056); V.append((x * (1 - d * 3.2), y * (1 - d * 3.2), z - d * 1.05 + .0012))
     emit('V', 'gloss', V, [(i * N_ + j, i * N_ + N_ + j, i * N_ + N_ + j + 1, i * N_ + j + 1) for i in range(N_ - 1) for j in range(N_ - 1)], hexc('f4a01c'), T(0, 0, 0, a), smooth=True)
+for q, z in enumerate((.041, .055)):
+    lump(z, .064, .011, hexc('3a1a0d'), z * 100, .16, .0012, cols=hexc('6b3518')); take(f'burger{4 + 2 * q}'); cheese(z + .0115, (.3, 1.0)[q]); take(f'burger{5 + 2 * q}')
 for i in range(7): a = i * .9; lathe('V', 'gloss', [(.0135, .0), (.0155, .002), (.0135, .004), (.0115, .002), (.0135, .0)], 20, hexc('b0588f') if i % 2 else hexc('d9a3c6'), T(.034 * math.cos(a), .034 * math.sin(a), .069, rx=.12, ry=.1), cap=False)
+take('burger8')
 n, k = 110, 22; V = []; F = []; C = []
 for i in range(k):
     t = i / (k - 1); r = .0605 * (1 if t < .001 else math.cos(max(0, (t - .16)) / .84 * pi / 2) ** .52) if t < .999 else 0; r = max(r, 0); zz = .072 + .046 * math.sin(t * pi / 2) ** .9
@@ -72,8 +76,9 @@ emit('V', 'gloss', V, F, W3, I, smooth=True); tints('V', 'gloss', C); lump(.0695
 for i in range(120):
     t = R(.42, .97); q = R(0, 6.28); r = .0605 * math.cos((t - .16) / .84 * pi / 2) ** .52; zz = .072 + .046 * math.sin(t * pi / 2) ** .9
     lathe('V', 'gloss', [(0, -.0016), (.0010, -.0006), (.0009, .0007), (0, .0019)], 7, hexc('f4e3bd'), T(r * math.cos(q), r * math.sin(q), zz + .0006, R(0, 6), rx=pi / 2 - .5, ry=R(-.5, .5)), cap=False)
-take('burger')
+take('burger9')
 ORDER = ['latte', 'flatwhite', 'pour', 'matcha', 'tonic', 'croissant', 'cheesecake', 'burger']
+PARTS = {n: [k for k in KIT if k.rstrip('0123456789') == n] for n in ORDER}
 if WHAT == 'export':
     import json, zlib
     os.makedirs('../pages/site/3d', exist_ok=True); bufs = []; off = 0; head = []
@@ -81,7 +86,21 @@ if WHAT == 'export':
     def push(a):
         global off
         w = a.dtype.itemsize; u = a.astype('u%d' % w) if a.dtype.kind == 'u' else a.view('u%d' % w); q = u.copy(); q[1:] = u[1:] - u[:-1]; d = np.ascontiguousarray(q.T).reshape(-1).view('u1').reshape(-1, w).T.tobytes(); bufs.append(d + b'\0' * (-len(d) % 4)); o = off; off += len(bufs[-1]); return [o, int(a.size)]
-    for name in ORDER:
+    from mathutils.bvhtree import BVHTree
+    up = [Vector((math.cos(i * 2.4) * math.sqrt(1 - ((i + .5) / 26) ** 2), math.sin(i * 2.4) * math.sqrt(1 - ((i + .5) / 26) ** 2), (i + .5) / 26)) for i in range(26)]
+    def shade(tree, P, N_):  # how open to the sky each point is, so touching parts look like they touch
+        o = np.ones(len(P)); seen = {}
+        for i, (p, n) in enumerate(zip(np.round(P, 5), np.round(N_, 2))):
+            k = (*p, *n)
+            if k not in seen: q = Vector(n).normalized().to_track_quat('Z', 'Y'); b = Vector(p) + Vector(n) * .0006; seen[k] = 1 - sum(1 for d in up if tree.ray_cast(b, q @ d, .06)[0]) / 26
+            o[i] = seen[k]
+        return o
+    for name in [p for n in ORDER for p in PARTS[n]]:
+        whole = name.rstrip('0123456789'); TV = []; TF = []
+        for p in PARTS[whole]:
+            for (g_, m), d in KIT[p].items():
+                if m != 'glass': o_ = len(TV); TV += [Vector(v) for v in d['v']]; TF += [tuple(i + o_ for i in f) for f in d['f']]
+        tree = BVHTree.FromPolygons(TV, TF)
         for (g_, m), d in KIT[name].items():
             V = np.array(d['v'], 'f8'); Nn = np.zeros_like(V); tri = []; tn = []; tc = []; sm = []
             for f, t, s in zip(d['f'], d['t'], d['s']):
@@ -92,10 +111,10 @@ if WHAT == 'export':
             P = V[tri].reshape(-1, 3); N0 = acc[wel[tri]].reshape(-1, 3); N0 /= np.linalg.norm(N0, axis=1)[:, None] + 1e-12; fl = np.repeat(u, 3, 0); hard = ((N0 * fl).sum(1) < .55) | ~np.repeat(sm, 3); N0[hard] = fl[hard]
             # colour blended across neighbouring faces, so no stripes
             for k_ in range(3): np.add.at(cc, wel[tri[:, k_]], tc); np.add.at(cn, wel[tri[:, k_]], 1)
-            Cc = (cc / np.maximum(cn, 1)[:, None])[wel[tri]].reshape(-1, 3) if name in ('latte', 'matcha', 'tonic', 'flatwhite', 'burger', 'croissant', 'cheesecake') else np.repeat(tc, 3, 0)
+            Cc = (cc / np.maximum(cn, 1)[:, None])[wel[tri]].reshape(-1, 3) if name != 'pour' else np.repeat(tc, 3, 0)
             far = np.abs(Cc - np.repeat(tc, 3, 0)).sum(1) > .5; Cc[far] = np.repeat(tc, 3, 0)[far]
-            A = np.concatenate([np.round((P + .15) / .4 * 65535), np.round(N0 * 127), np.round(srgb(Cc) * 255)], 1).astype('i4'); U, inv = np.unique(A, axis=0, return_inverse=True); idx = inv.ravel(); _, fi = np.unique(idx, return_index=True); od = idx[np.sort(fi)]; re = np.empty(len(U), 'u4'); re[od] = np.arange(len(U)); U = U[od]; idx = re[idx]; z = np.zeros(len(U), 'i4')
-            head.append(dict(d=name, m=m, n=len(U), pos=push(np.c_[U[:, :3], z].astype('u2')), nor=push(np.c_[U[:, 3:6], z].astype('i1')), col=push(np.c_[U[:, 6:9], z + 255].astype('u1')), idx=push(idx.astype('u2')[:, None])))
+            ao = shade(tree, P, N0) if m != 'glass' else np.ones(len(P)); A = np.concatenate([np.round((P + .15) / .4 * 65535), np.round(N0 * 127), np.round(srgb(Cc) * 255), np.round(ao * 255)[:, None]], 1).astype('i4'); U, inv = np.unique(A, axis=0, return_inverse=True); idx = inv.ravel(); _, fi = np.unique(idx, return_index=True); od = idx[np.sort(fi)]; re = np.empty(len(U), 'u4'); re[od] = np.arange(len(U)); U = U[od]; idx = re[idx]; z = np.zeros(len(U), 'i4')
+            head.append(dict(d=name, m=m, n=len(U), pos=push(np.c_[U[:, :3], z].astype('u2')), nor=push(np.c_[U[:, 3:6], z].astype('i1')), col=push(U[:, 6:10].astype('u1')), idx=push(idx.astype('u2')[:, None])))
             assert len(U) < 65536
     raw = zlib.compress(b''.join(bufs), 9); open('../pages/site/3d/dishes.bin', 'wb').write(raw); json.dump(dict(lo=-.15, size=.4, parts=head), open('../pages/site/3d/dishes.json', 'w'), separators=(',', ':')); print('dishes KB', len(raw) >> 10, 'points', sum(h['n'] for h in head)); sys.exit()
 
@@ -112,14 +131,17 @@ def mat(name, rough=.4, metal=0, sss=0, trans=0, tint=True, col=None, bump=0, sc
     return m
 BAKED = dict(croissant=(.38, .5, 140, .25), burger=(.42, .45, 170, .15), cheesecake=(.5, .35, 260, 0))
 def build(name):
-    for (g_, m), d in KIT[name].items():
+    for p in PARTS[name]: piece(p, name)
+def piece(part, name):
+    for (g_, m), d in KIT[part].items():
         me = bpy.data.meshes.new(name); me.from_pydata([tuple(map(float, v)) for v in d['v']], [], [tuple(f) for f in d['f']]); me.polygons.foreach_set('use_smooth', d['s']); ca = me.color_attributes.new('tint', 'FLOAT_COLOR', 'CORNER')
         acc = np.zeros((len(d['v']), 4))  # soft gradients in the drinks
         for f, t in zip(d['f'], d['t']):
             for i in f: acc[i] += (*t, 1)
         ca.data.foreach_set('color', np.array([(*(acc[i][:3] / acc[i][3] if np.abs(acc[i][:3] / acc[i][3] - np.array(t)).sum() < .5 else t), 1) for f, t in zip(d['f'], d['t']) for i in f], 'f').ravel()); me.validate(); me.update()
         o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
-        if m == 'glass': mm = mat('glass', .0, 0, 0, 1, col=(1, 1, 1)); so = o.modifiers.new('t', 'SOLIDIFY'); so.thickness = .0016; so.offset = 1
+        if m == 'glass':
+            mm = bpy.data.materials.new('glass'); mm.use_nodes = True; N = mm.node_tree.nodes; L = mm.node_tree.links; fr = N.new('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.5; tr = N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.95, .97, .97, 1); gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .01; mi = N.new('ShaderNodeMixShader'); L.new(fr.outputs[0], mi.inputs[0]); L.new(tr.outputs[0], mi.inputs[1]); L.new(gl.outputs[0], mi.inputs[2]); L.new(mi.outputs[0], N['Material Output'].inputs[0])
         elif m == 'steel': mm = mat('steel', .22, 1)
         elif name in BAKED and m == 'gloss': r_, b_, s_, c_ = BAKED[name]; mm = mat('baked', r_, 0, .12, 0, bump=b_, scale=s_, coat=c_)
         elif name in ('latte', 'matcha', 'tonic', 'pour') and m == 'gloss': mm = mat('liquid', .12, 0, .25 if name != 'pour' else .05)
