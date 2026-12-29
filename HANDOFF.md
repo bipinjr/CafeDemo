@@ -19,7 +19,9 @@ After any change: `npm run build:site`, `npm test`, `npm run dev`.
 
 **Making it look real** comes before any new feature. `docs/REALISM.md` has the method, the results and what is left.
 
-**Needs Junior:** sign in to GitHub on this computer, so the branch `modern` can be pushed. Until then it is only on this computer.
+**Junior's verdict, 29 December:** the drinks still look like a 2D animation. True: the milk, ice and street are painted by code, on flat colour, with no table or shadow. This is the next thing to fix, before anything else.
+
+**GitHub:** `modern` is pushed. `main` feeds the live link and stays untouched until Junior says so.
 
 **The first room** (`pages/view`) is untouched and linked as "the first room".
 
