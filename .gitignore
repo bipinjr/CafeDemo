@@ -8,3 +8,6 @@ Thumbs.db
 *.log
 dist/
 .vercel/
+blender/bkm/
+blender/dist3m/
+blender/out/
