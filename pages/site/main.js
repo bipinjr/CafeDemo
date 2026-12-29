@@ -1,5 +1,5 @@
 // One canvas for the whole site. Pages change underneath it; the camera or the drink carries you between them.
-import { WebGLRenderer, NeutralToneMapping, Color, Vector3, MathUtils } from 'three';
+import { WebGLRenderer, NeutralToneMapping, NoToneMapping, WebGLRenderTarget, HalfFloatType, Color, Vector3, MathUtils } from 'three';
 import { makeStage, dishes } from './stage.js';
 import { makeWorld, V } from './world.js';
 import { home, flight, night } from './home.js';
@@ -22,7 +22,13 @@ function load() { const f = Math.min(1, done / total); $('#load b').textContent 
 /* 3D starts here, and starts again if the phone takes the graphics memory back */
 async function boot() {
   R = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = NeutralToneMapping; R.transmissionResolutionScale = .5; dpr = Math.min(devicePixelRatio, small() ? 1.6 : 1.75); alive = true; size();
-  total = 18; done = 0; needStage(); await S.ready; const w = needWorld(); await Promise.all([S.food$, w]);
+  total = 20; done = 0; needStage(); await S.ready; const w = needWorld(); await Promise.all([S.food$, w]); await warm(S); step(); await warm(W); step();
+}
+// every shader is built while the loader still moves: built on first use, they froze a first visit for seven seconds
+async function warm(o) {
+  const all = [R.compileAsync(o.scene, o.cam)];
+  if (!small()) { const t = new WebGLRenderTarget(4, 4, { type: HalfFloatType }), m = R.toneMapping; R.setRenderTarget(t); R.toneMapping = NoToneMapping; all.push(R.compileAsync(o.scene, o.cam)); R.toneMapping = m; R.setRenderTarget(null); t.dispose(); } // laptops also draw into the ice and the floor
+  await Promise.all(all);
 }
 function needStage() {
   if (S) return S; const s = S = { food: {} };
@@ -116,4 +122,4 @@ if (!window.WebGL2RenderingContext) still(); else {
   boot().then(() => { root.classList.add('ready'); if (seen) come(true); else $('#come').focus({ preventScroll: true }); }).catch(e => { console.warn(e); still(); });
   $('#come').onclick = () => come(false); $('#hush').onclick = () => come(true);
 }
-if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.T = { get S() { return S; }, get W() { return W; }, R: () => R, get p() { return p; }, set inn(v) { inn = v; }, view, look, get lost() { return lost; } };
+if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.T = { get S() { return S; }, get W() { return W; }, R: () => R, get p() { return p; }, get inn() { return inn; }, set inn(v) { inn = v; }, view, look, get lost() { return lost; } };

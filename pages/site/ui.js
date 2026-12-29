@@ -63,11 +63,11 @@ export function enter(pg) {
 function show(d) { const p = $('#pick'); if (!p) return; p.replaceChildren(el('h2', '', d.name), el('p', '', d.say)); const b = el('button', 'key', 'Add to order'); b.type = 'button'; b.dataset.add = b.dataset.count = d.k; p.append(el('b', 'cost', rs(d.p)), b); fill(); }
 
 /* booking: tap a table and sit down at it */
-const SIT = { t1: [5.6, 3.75, 5.2, 7], w1: [5.75, 2.1, 5.9, -2], w2: [7.45, 2.1, 7.4, -2], w3: [8.1, 3.8, 7.9, 0], b1: [11.15, .95, 11, -3], l1: [2.9, 2.35, 0, 2.3], g1: [9.6, 3.8, 11, 7], g2: [11.9, 4.1, 10.6, 7.2], g3: [9.5, 8.1, 11.2, 6.2] };
+const SIT = { t1: [5.6, 3.75, 5.2, 7], w1: [5.35, 2.75, 5.95, -.4], w2: [7.75, 2.75, 7.35, -.4], w3: [8.1, 3.8, 7.9, 0], b1: [11.75, 1.75, 10.9, -.6], l1: [2.9, 2.35, 0, 2.3], g1: [9.6, 3.8, 11, 7], g2: [11.9, 4.1, 10.6, 7.2], g3: [9.5, 8.1, 11.2, 6.2] };
 function book() {
   const form = $('#form'); if (!form || !TABLES.length) return; const f = form.elements, done = $('.done', form), options = (s, a, k) => { s.replaceChildren(...a.map(([v, t]) => new Option(t, v))); if (a.some(([v]) => String(v) === k)) s.value = k; };
   options(f.table, TABLES.map(t => [t.id, `${t.name}, seats ${word(t.seats) || t.seats}`]));
-  const sit = id => { const t = TABLES.find(q => q.id === id), s = SIT[id], n = t.seats; seat = id; X.goTo(X.V(s[0], s[1], 1.18), X.V(s[2], s[3], id === 'l1' ? 1.3 : 1.0), 2); options(f.people, Array.from({ length: n }, (_, i) => [i + 1, `${i + 1} ${i ? 'people' : 'person'}`]), f.people.value || '2'); done.textContent = ''; for (const b of spots) b.setAttribute('aria-pressed', b.id === 's-' + id); };
+  const sit = id => { const t = TABLES.find(q => q.id === id), s = SIT[id], n = t.seats; seat = id; X.goTo(X.V(s[0], s[1], 1.18), X.V(s[2], s[3], id === 'l1' ? 1.3 : .92), 2); options(f.people, Array.from({ length: n }, (_, i) => [i + 1, `${i + 1} ${i ? 'people' : 'person'}`]), f.people.value || '2'); done.textContent = ''; for (const b of spots) b.setAttribute('aria-pressed', b.id === 's-' + id); };
   for (const t of TABLES) { const b = ring(t.p[0], t.p[1], t.p[2] + .35, `${t.name}, seats ${word(t.seats) || t.seats}`); b.id = 's-' + t.id; b.dataset.cur = 'Sit'; b.onclick = () => { f.table.value = t.id; sit(t.id); }; }
   const st = () => { options(f.time, times(+f.day.value, Date.now()).map(m => [m, clock(m)]), f.time.value || '1080'); done.textContent = ''; }, sd = () => { options(f.day, days(Date.now()).map(d => [d.i, d.label]), f.day.value); st(); };
   options(f.people, [[1, '1 person'], [2, '2 people']], '2'); f.table.onchange = () => sit(f.table.value); f.day.onchange = st; f.time.onchange = f.people.onchange = () => { done.textContent = ''; }; $('#stand').onclick = () => { const p = X.PLACES.book; X.goTo(p.eye, p.aim); };

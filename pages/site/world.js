@@ -46,7 +46,7 @@ void main(){
  #ifdef MAP
  {float g=dot(texture2D(map,vUv).rgb,vec3(.33));vec3 dx=dFdx(vW),dy=dFdy(vW);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);N=normalize(abs(det)*N-sign(det)*(dFdx(g)*r1+dFdy(g)*r2)*BUMP);}
  #endif
- vec3 col=a*L;
+ vec3 col=(a+.012)*(L+.018);
  #ifdef LEAF
  col*=1.+.25*pow(1.-abs(dot(N,Vv)),2.);
  #endif
@@ -90,7 +90,7 @@ export function makeWorld(renderer, base, { small }) {
     return made[g + m] = new ShaderMaterial({ defines: d, uniforms: u, vertexShader: VS, fragmentShader: FS, side: g === 'V' || g === 'B' ? DoubleSide : FrontSide });
   }
   const sheen = new ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, vertexShader: 'varying vec3 n,w;void main(){n=normal;w=position;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec3 n,w;uniform vec3 uCam;uniform sampler2D envD,envN;uniform float uMix,uDay,uNight,uExp;vec3 cube(vec3 c){return c*c*c;}
-void main(){vec3 N=normalize(n),v=normalize(uCam-w);if(dot(N,v)<0.)N=-N;vec3 d=reflect(-v,N);vec2 q=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 e=mix(cube(textureLod(envD,q,1.).rgb)*uDay,cube(textureLod(envN,q,1.).rgb)*uNight,uMix);float f=.04+.8*pow(1.-max(dot(N,v),0.),4.);gl_FragColor=vec4(e*f*uExp*.8,1.);
+void main(){vec3 N=normalize(n),v=normalize(uCam-w);if(dot(N,v)<0.)N=-N;vec3 d=reflect(-v,N);vec2 q=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 e=mix(cube(textureLod(envD,q,1.).rgb)*uDay,cube(textureLod(envN,q,1.).rgb)*uNight,uMix);float f=.04+.8*pow(1.-max(dot(N,v),0.),4.);gl_FragColor=vec4(e*f*uExp*.8,1.);gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.33)))*.35,gl_FragColor.rgb,uMix);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
@@ -117,9 +117,14 @@ void main(){vec3 N=normalize(n),v=normalize(uCam-w);if(dot(N,v)<0.)N=-N;vec3 d=r
   let petals, halo;
   function extras() {
     const sky = new Mesh(new SphereGeometry(70, 24, 16), new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: U, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}', fragmentShader: `varying vec3 p;uniform float uMix,uT;float h(vec2 q){return fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);}
+float nz(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 n=normalize(p);float y=n.y;vec3 d=mix(vec3(.93,.93,.91),vec3(.58,.74,.90),smoothstep(.02,.8,y));
-float a=atan(n.x,-n.z);vec3 city=d;for(int k=0;k<3;k++){float f=float(k),w=9.+f*5.;float c0=floor(a*w),fx=fract(a*w);float t0=.05+.17*h(vec2(c0,f*7.))*(1.-f*.22)+(f==0.?.05:0.);float t1=.05+.17*h(vec2(c0+1.,f*7.))*(1.-f*.22)+(f==0.?.05:0.);float ht=mix(t0,t1,smoothstep(.86,1.,fx));vec3 b=mix(vec3(.80,.81,.82),vec3(.62,.63,.63),f*.4)*(.9+.2*h(vec2(c0,f)));b*=.95+.05*smoothstep(-.3,.3,sin(y*190.));d=mix(d,b,smoothstep(.014,-.014,y-ht)*.8);}
-float tr=.045+.03*sin(a*7.)+.022*sin(a*17.+1.)+.012*sin(a*41.);d=mix(d,vec3(.40,.47,.33),smoothstep(.016,-.016,y-tr)*.9);vec3 g=mix(vec3(.115,.09,.19),vec3(.012,.016,.05),smoothstep(-.10,.55,y));g+=vec3(.20,.05,.14)*exp(-abs(y+.02)*9.);vec2 c=vec2(atan(n.x,n.z)*46.,y*90.);vec2 i=floor(c);float s=h(i);vec2 f=fract(c)-.5;g+=step(.985,s)*smoothstep(.12,.0,length(f))*smoothstep(.05,.3,y)*(.55+.45*sin(uT*1.4+s*400.));float wn=h(floor(vec2(a*70.,y*110.)));vec2 wf=fract(vec2(a*70.,y*110.))-.5;g+=step(.80,wn)*step(y,.06+.13*h(vec2(floor(a*9.),3.)))*smoothstep(.5,.1,length(wf))*mix(vec3(1.,.72,.40),vec3(.75,.85,1.),step(.95,wn))*.5;gl_FragColor=vec4(mix(d*d,g,uMix),1.);
+float a=atan(n.x,-n.z);
+// the street outside: hazy flats, a row of rain trees with their trunks, a compound wall and the road. All drawn here, nothing real.
+for(int k=0;k<3;k++){float f=float(k),w=5.+f*3.;float x=a*w+f*3.7,c0=floor(x),fx=fract(x);float ht=.10+.26*h(vec2(c0,f*7.+1.))*(1.-f*.26);float inX=step(.05,fx)*step(fx,.95);vec3 b=mix(vec3(.80,.78,.74),vec3(.70,.60,.52),step(.6,h(vec2(c0,f+20.))))*(.82+.25*h(vec2(c0,f)));vec2 wv=vec2(fx*(5.+floor(h(vec2(c0,f+3.))*4.)),y*(58.-f*8.));vec2 wf=fract(wv);float win=smoothstep(.10,.38,wf.x)*smoothstep(.90,.62,wf.x)*smoothstep(.14,.44,wf.y)*smoothstep(.94,.66,wf.y);b=mix(b,mix(vec3(.24,.27,.30),vec3(.75,.80,.85),step(.82,h(floor(wv)+c0))),win*.5);b*=1.-.22*step(.72,fx);b=mix(vec3(.88,.90,.91),b,.42+.22*f);d=mix(d,b,smoothstep(.007,-.007,y-ht)*inX);}
+for(int k=0;k<2;k++){float f=float(k),sc=1.+f*.75;vec2 q=vec2(a*3.4*sc+f*5.3,y*3.4*sc);float hump=.085+.075*nz(vec2(a*3.1*sc,f*9.))+.035*nz(vec2(a*9.*sc,f*3.+2.));float lf=nz(q*7.)*.62+nz(q*15.)*.38;float cr=y-hump-(lf-.5)*.075;float low=.012+.03*nz(vec2(a*8.*sc,f*5.+4.));float can=smoothstep(.020,-.018,cr)*smoothstep(low-.016,low+.018,y+(lf-.5)*.05);float gap=smoothstep(.62,.86,nz(q*11.+3.)*.7+nz(q*19.)*.3);can*=1.-gap*.85;float lit=smoothstep(.36,.66,lf)*smoothstep(-.11,.0,cr);vec3 leaf=mix(vec3(.115,.15,.085),vec3(.46,.52,.24),lit);leaf=mix(leaf,vec3(.78,.82,.80),.30-.24*f);float tx=fract(a*2.6*sc+f*.4)-.5+.05*sin(y*40.);float tk=smoothstep(.034,.012,abs(tx))*step(y,.09)*step(-.045,y);d=mix(d,vec3(.20,.17,.14)*(1.+.6*(1.-f)),tk);d=mix(d,leaf,can);}
+{float wl=smoothstep(.006,-.006,y-(-.012));vec3 wall=vec3(.66,.63,.57)*(.80+.28*nz(vec2(a*22.,y*60.)))*(1.-.35*step(.96,fract(a*7.)));d=mix(d,wall,wl);float rd=smoothstep(.006,-.006,y+.062);vec3 road=vec3(.37,.36,.355)*(.82+.3*nz(vec2(a*30.,y*140.)));road=mix(road,vec3(.60),smoothstep(.007,.002,abs(y+.071)));d=mix(d,road,rd);}
+vec3 g=mix(vec3(.115,.09,.19),vec3(.012,.016,.05),smoothstep(-.10,.55,y));g+=vec3(.20,.05,.14)*exp(-abs(y+.02)*9.);vec2 c=vec2(atan(n.x,n.z)*46.,y*90.);vec2 i=floor(c);float s=h(i);vec2 f=fract(c)-.5;g+=step(.985,s)*smoothstep(.12,.0,length(f))*smoothstep(.05,.3,y)*(.55+.45*sin(uT*1.4+s*400.));float wn=h(floor(vec2(a*70.,y*110.)));vec2 wf=fract(vec2(a*70.,y*110.))-.5;g+=step(.80,wn)*step(y,.06+.13*h(vec2(floor(a*9.),3.)))*smoothstep(.5,.1,length(wf))*mix(vec3(1.,.72,.40),vec3(.75,.85,1.),step(.95,wn))*.5;gl_FragColor=vec4(mix(d*d*1.35,g,uMix),1.);
 #include <colorspace_fragment>
 }` })); sky.renderOrder = -5; sky.frustumCulled = false; root.userData.sky = sky; scene.add(sky);
     // light spilling round the neon and the globes after dark

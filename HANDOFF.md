@@ -17,6 +17,10 @@ After any change: `npm run build:site`, `npm test`, `npm run dev`.
 
 **The cafe model** is `blender/modern.py`; light by `bake_rest.sh`, reflections by `surround_modern.py`, dishes by `dishes.py export`. The light took about an hour, so leave the model alone unless the light is redone. Never bake with other 3D sites open: the laptop runs out of memory.
 
+**Making it look real** comes before any new feature. `docs/REALISM.md` has the method, the results and what is left.
+
+**Needs Junior:** sign in to GitHub on this computer, so the branch `modern` can be pushed. Until then it is only on this computer.
+
 **The first room** (`pages/view`) is untouched and linked as "the first room".
 
 ## Run it (Windows, Mac or Linux)
