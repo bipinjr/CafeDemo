@@ -2,6 +2,23 @@
 
 A sample website for a **made-up** Bangalore cafe. This file is enough to carry on from a fresh session. Do not start again: everything below already exists.
 
+## Start here: branch `modern`, the new site (29 December 2026)
+
+The live link still shows the older site from `main`. The new one is on branch `modern` and replaces it only when Junior says so. `docs/FEATURES.md` is the full list of ideas, with done or not done. Where it differs from the older notes below, it wins.
+
+**How it is built.** One canvas for the whole site. `pages/site/`:
+- `main.js`: starts the 3D, moves between pages without a reload, recovers if the phone takes the graphics memory back.
+- `stage.js`: the letters, drinks, ice, beans, food. `home.js`: what happens at each point of the scroll. `magic.js`: the dark menu box and gold dust.
+- `world.js`: the modern cafe. `room/`: its shape and baked light. `ui.js`: order, booking, cursor, rings. `sound.js`: sound made in the browser.
+- `menu.js`: **names and prices, change them here.** `tools/pages.mjs`: **the words on every page.** Do not edit the `index.html` files, they are written by it.
+- `stills/`: pictures shown when a phone can't run 3D. After changing a scene: `node tools/stills.mjs`.
+
+After any change: `npm run build:site`, `npm test`, `npm run dev`.
+
+**The cafe model** is `blender/modern.py`; light by `bake_rest.sh`, reflections by `surround_modern.py`, dishes by `dishes.py export`. The light took about an hour, so leave the model alone unless the light is redone. Never bake with other 3D sites open: the laptop runs out of memory.
+
+**The first room** (`pages/view`) is untouched and linked as "the first room".
+
 ## Run it (Windows, Mac or Linux)
 Install [Git](https://git-scm.com) and [Node.js 22 or newer](https://nodejs.org), and have Chrome.
 

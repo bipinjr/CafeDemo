@@ -6,30 +6,30 @@ No code, artwork, logos or words from these sites are used. Each page gets two o
 
 | From | Idea | Where it goes here | Done |
 |---|---|---|---|
-| DISC, Vertigo | Loader that is part of the story: a wire cup fills as files arrive, then turns solid | Every first visit | no |
-| Meraia | "Come in" button that asks sound on or off | Loader | no |
-| Bilkovi, Chawan | Giant 3D name with one drink floating in front | Home | no |
-| Meraia, Awwwards | Letters react to pointer, scroll and phone tilt | Home | no |
-| MODE | Drink pinned on screen, turns and changes side while scrolling | Home | no |
-| MODE | Comes apart into milk, coffee, ice and beans | Home | no |
-| Chawan | Turns into the next drink, whole page changes colour | Home | no |
-| DISC, MODE | Stacked food that fans out on scroll | Home, burger | no |
-| Odyssee, Fave | One camera flight: street, through the glass, bar, garden, neon night | Home | no |
-| Vertigo | Place names standing in the 3D room, tap to fly there | Inside | no |
-| Vertigo, Meraia | Previous and Next move the camera to the next place | Every page | no |
-| DISC, Fave | No plain cut between pages | Every page | no |
-| Avelion, DISC | Dark box with light leaking out, gold dust gathers into the dish | Menu | no |
-| MODE | Turn the dish with a finger | Menu | no |
-| Vertigo | Things in the room do things: counter orders, table books | Inside, Book | no |
-| Odyssee | Small rings of light on things worth tapping | Inside | no |
-| Lightorigins | Day and night slider | Inside, Nights | no |
-| The Manor, Silencio | Hidden object opens a secret page | Inside | no |
+| DISC, Vertigo | Loader that is part of the story: a wire cup fills as files arrive, then turns solid | Every first visit | yes |
+| Meraia | "Come in" button that asks sound on or off | Loader | yes |
+| Bilkovi, Chawan | Giant 3D name with one drink floating in front | Home | yes |
+| Meraia, Awwwards | Letters react to pointer, scroll and phone tilt | Home | yes |
+| MODE | Drink pinned on screen, turns and changes side while scrolling | Home | yes |
+| MODE | Comes apart into milk, coffee, ice and beans | Home | yes |
+| Chawan | Turns into the next drink, whole page changes colour | Home | yes |
+| DISC, MODE | Stacked food that fans out on scroll | Home, burger | yes |
+| Odyssee, Fave | One camera flight: street, through the glass, bar, garden, neon night | Home | yes |
+| Vertigo | Place names standing in the 3D room, tap to fly there | Inside | yes |
+| Vertigo, Meraia | Previous and Next move the camera to the next place | Every page | yes |
+| DISC, Fave | No plain cut between pages | Every page | yes |
+| Avelion, DISC | Dark box with light leaking out, gold dust gathers into the dish | Menu | yes |
+| MODE | Turn the dish with a finger | Menu | yes |
+| Vertigo | Things in the room do things: counter orders, table books | Inside, Book | yes |
+| Odyssee | Small rings of light on things worth tapping | Inside | yes |
+| Lightorigins | Day and night slider | Inside, Nights | yes |
+| The Manor, Silencio | Hidden object opens a secret page | Inside | yes |
 | Ortica | Small catch game with a reward | 404 page | no |
-| Bilkovi | A stamp lands when something is added to the order | Everywhere | no |
-| Vertigo, Fave | Menu that opens full screen | Everywhere | no |
-| Awwwards | Custom cursor on laptops | Everywhere | no |
-| Meraia | Soft cafe sound, off unless chosen | Everywhere | no |
-| Fave | Falling petals, live floor reflections, neon glow | Garden, Nights | no |
+| Bilkovi | A stamp lands when something is added to the order | Everywhere | yes |
+| Vertigo, Fave | Menu that opens full screen | Everywhere | yes |
+| Awwwards | Custom cursor on laptops | Everywhere | yes |
+| Meraia | Soft cafe sound, off unless chosen | Everywhere | yes |
+| Fave | Falling petals, live floor reflections, neon glow | Garden, Nights | yes |
 
 ## The big idea, right after the loader, opening and scroll: every drink is a door
 
@@ -57,11 +57,11 @@ Most impressive for the effort first. Each loads only when its page opens. Any t
 
 | From | Idea | Where it goes here | Done |
 |---|---|---|---|
-| Avelion | Thousands of gold points form a cup, scatter at a touch, reform as the next dish | Menu | no |
+| Avelion | Thousands of gold points form a cup, scatter at a touch, reform as the next dish | Menu | yes |
 | own | Build your own drink: cup, milk, ice, topping change the 3D glass live, then into the order | Build a drink | no |
 | own | Rain on the window: wipe the fogged glass to see the cafe | Find us | no |
 | own | Live light: the cafe matches the time in Bangalore | Every cafe page | no |
-| own | Tap a table, sit down, see the view from that chair | Book | no |
+| own | Tap a table, sit down, see the view from that chair | Book | yes |
 | PORTALGL, DISC | Vinyl player: each record changes light, colour and sound | Nights | no |
 | own | Latte art: draw on the foam, save the picture | Coffee | no |
 | own | One page change style each: liquid pour, stain, steam wipe, shutter | Every page | no |
