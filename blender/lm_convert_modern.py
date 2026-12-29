@@ -75,7 +75,7 @@ def verts(g,m,src=None):
     print(g,m,'welded',len(P),'->',n,'pairs',len(a),flush=True)
     return (A**3)[inv].astype('f2')
 if __name__=='__main__':
-    out='../pages/cafe/3d'; os.makedirs(out,exist_ok=True); os.makedirs('dist3m',exist_ok=True)
+    out='../pages/site/room'; os.makedirs(out,exist_ok=True); os.makedirs('dist3m',exist_ok=True)
     for a in sys.argv[1:]:
         g,m=a.split('_'); src=None
         if not os.path.exists(f'bkm/{a}.npy'):   # stand-in evening until the real bake lands

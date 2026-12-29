@@ -1,8 +1,8 @@
-"""What the shiny things in the modern cafe reflect, by day and by night, and its surface pictures -> ../pages/cafe/3d"""
+"""What the shiny things in the modern cafe reflect, by day and by night, and its surface pictures -> ../pages/site/room"""
 from build_modern import *
 import numpy as np
 from PIL import Image
-O = '../pages/cafe/3d/'
+O = '../pages/site/room/'
 cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; sc.view_settings.view_transform = 'Standard'
 for m, mx in (('day', 6.), ('night', 3.)):
     mode(m); sc.view_settings.exposure = 0; cam.location = (5.2, 4.4, 1.6); cam.rotation_mode = 'XYZ'; cam.rotation_euler = (pi / 2, 0, 0)

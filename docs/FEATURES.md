@@ -29,7 +29,26 @@ No code, artwork, logos or words from these sites are used. Each page gets two o
 | Meraia | Soft cafe sound, off unless chosen | Everywhere | no |
 | Fave | Falling petals, live floor reflections, neon glow | Garden, Nights | no |
 
-## Round two, after the loader, opening and scroll
+## The big idea, right after the loader, opening and scroll: every drink is a door
+
+Dive into the glass and land in a place that isn't a cafe, then come back up into the cup. One world done really well first. Everything is kept on the visitor's own device: no accounts, nothing sent, no made-up numbers, no punishment for a missed day, and the page says it is a demo.
+
+| Idea | Done |
+|---|---|
+| World 1, matcha: floating forest islands | no |
+| World 2, cold brew: night ocean with glowing fish | no |
+| World 3, saffron latte: golden dunes | no |
+| World 4, hot chocolate: train through snowy mountains | no |
+| Today's door by Bangalore date, countdown and small calendar for the rest | no |
+| Daily one-minute game: today's drink from five clues, result as a picture to share | no |
+| Shelf of 3D charms, a full shelf opens the secret page | no |
+| Your cup: name it, pick its look, it greets you next time | no |
+| A plant that grows a little each visit; small surprises by time, rain or festival | no |
+| Friday drop: one item, that evening only | no |
+| Invite link that opens with your cup beside theirs | no |
+| Hidden preview switch for any day, world or festival, to show a cafe owner | no |
+
+## Round two
 
 Most impressive for the effort first. Each loads only when its page opens. Any that stutters on a phone or looks cheap is dropped.
 
@@ -52,3 +71,17 @@ Most impressive for the effort first. Each loads only when its page opens. Any t
 | The Round Gallery | Round wall of pictures to walk past | Instagram part | no |
 | Amitch | Charms on a swinging chain as navigation | Full screen menu | no |
 | own | Finish: tilt with speed, magnetic buttons, rolling prices, scattering letters | Everywhere | no |
+
+## Sitting down, cursor, loading, buttons
+
+| Idea | Done |
+|---|---|
+| Tap a seat, walk over and sit (eyes 1.15 m up), drag or tilt to look, lean in, stand up | no |
+| Rainy window seat first, until a picture of it could pass for a photo; then counter, booth, under the tree, neon | no |
+| Steaming drink, melting ice, candle to light, real shadows on the table | no |
+| Life: dust in sunbeams, swaying lamps, sleeping cat, soft guests, autos passing | no |
+| Slider: morning, golden hour, rain, neon night | no |
+| Same seat in four looks, the first 3D room as a fifth | no |
+| Coffee drop cursor that stretches with speed and changes by place; ripples on phones | no |
+| A loader per page (grinder, receipt, latte art, neon, vinyl), real progress only | no |
+| Keys that press, hold to confirm, items fly into the cup, drag-up order sheet, size and sugar dial, undo, small map | no |

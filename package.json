@@ -8,7 +8,7 @@
     "build:view": "esbuild pages/view/main.js --bundle --minify --format=esm --define:DEV=false --outfile=pages/view/app.js",
     "build": "npm run build:site && npm run build:view && node tools/dist.mjs",
     "test": "node tools/test.mjs",
-    "build:site": "esbuild pages/site/main.js --bundle --minify --format=esm --outfile=pages/site/app.js"
+    "build:site": "node tools/pages.mjs && esbuild pages/site/main.js --bundle --splitting --minify --format=esm --outdir=pages/site/js"
   },
   "dependencies": { "three": "0.180.0" },
   "devDependencies": { "esbuild": "^0.28.2", "playwright-core": "^1.66.1" }

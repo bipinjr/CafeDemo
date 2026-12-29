@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-IN" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nights, Tale &amp; Tumbler</title>
+<meta name="description" content="After six the lamps go down and the records come out.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17131c">
+<link rel="icon" href="../img/icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700;800&family=Funnel+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="../app.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="nights" data-name="Nights">
+<canvas id="gl" data-cur="Look" aria-hidden="true"></canvas>
+<header>
+<a class="logo" href="../">Tale &amp; Tumbler</a><span id="where" aria-hidden="true"></span>
+<button type="button" class="key small" id="open">Menu and pages</button>
+</header>
+<main id="main" tabindex="-1">
+<section class="one room"><div class="say card low"><h1>After six, records</h1><p>Sit on the low sofas, pick a side, order the tonic. Until eleven, every night.</p><button type="button" class="key" data-sound aria-pressed="false">Sound off</button></div></section>
+</main>
+<div id="spots"></div>
+<nav id="step" aria-label="Previous and next page"><a class="key small" href="../garden/">Previous<span>The garden</span></a><a class="key small" href="../book/">Next<span>Book a table</span></a></nav>
+<p id="note" role="status"></p>
+<button type="button" class="key" id="bar" hidden><i id="stamp" aria-hidden="true">T&amp;T</i><span></span><b></b></button>
+<dialog id="nav" aria-label="Pages"><ul><li><a href="../">Home</a></li><li><a href="../menu/">Menu</a></li><li><a href="../inside/">Inside</a></li><li><a href="../coffee/">The bar</a></li><li><a href="../garden/">The garden</a></li><li><a href="../nights/">Nights</a></li><li><a href="../book/">Book a table</a></li><li><a href="../find/">Find us</a></li><li><a href="../../view/" data-out>The first room</a></li></ul><div class="row"><button type="button" class="key" data-sound aria-pressed="false">Sound off</button><button type="button" class="key shut">Close</button></div><p>A sample site for a cafe that doesn’t exist. Orders and bookings go nowhere, and your order is kept only on this phone.</p></dialog>
+<dialog id="tray" aria-labelledby="trayh"><div class="ask"><h2 id="trayh">Your order</h2><p class="none">Nothing here yet. Add something from the menu.</p><ul></ul><p class="total"><span>Total</span><b id="sum"></b></p><label>Collect<select id="when"></select></label><button type="button" class="key hold" id="place">Hold to order, pay at the counter</button><button type="button" class="plain shut">Close</button></div><div class="thanks" hidden><h2 tabindex="-1"></h2><p>This is a sample site, so nothing was sent and nothing is being made.</p><button type="button" class="key shut">Close</button></div></dialog>
+<div id="load"><p><b>0</b></p><div class="row"><button type="button" class="key" id="come">Come in, sound on</button><button type="button" class="key quiet" id="hush">Come in quietly</button></div></div>
+<i id="drop" aria-hidden="true"></i>
+<noscript><style>#load{display:none}</style></noscript>
+<script type="module" src="../js/main.js"></script>
+</body>
+</html>

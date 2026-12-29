@@ -96,7 +96,7 @@ vec3 c=mix(uA,uB,clamp(band+thin,0.,1.)*uK);c*=1.+.05*(1.-smoothstep(0.,1.6,leng
 
   /* the liquid: two bodies that fill the glass together, or float free as two drops */
   const LU = { uR0: { value: .3 }, uR1: { value: .4 }, uH: { value: 1.5 }, uApart: { value: 0 }, uT: { value: 0 }, c0: { value: C('#fff') }, c1: { value: C('#fff') }, c2: { value: C('#fff') }, c3: { value: C('#fff') }, uSt: { value: new Vector3(.3, .5, .8) }, uSw: { value: 0 }, uFill: { value: 1 } };
-  const seg = small ? 56 : 88, lg = new PlaneGeometry(1, 1, seg, seg);
+  const seg = small ? 56 : 88, lg = new PlaneGeometry(1, 1, seg, seg); { const x = lg.index.array; for (let i = 0; i < x.length; i += 3) { const q = x[i]; x[i] = x[i + 1]; x[i + 1] = q; } } // faces outwards once rolled into a drop
   const drop = (a, b, own, off, size) => {
     const u = { ...LU, uAB: { value: new Vector2(a, b) }, uOwn: own, uOff: { value: off }, uSize: size };
     const m = new MeshPhysicalMaterial({ envMap: env, envMapIntensity: .8, roughness: .3, specularIntensity: .25, clearcoat: .35, clearcoatRoughness: .06 });
@@ -115,7 +115,7 @@ vec3 body(vec2 q){float a=q.x*6.2831853,t=q.y;
 uniform vec3 c0,c1,c2,c3,uSt,uOwn;uniform float uApart,uSw,uT;varying float vH;varying vec3 vO;${NOISE}`)
         .replace('#include <color_fragment>', `vec3 q=vO*vec3(1.5,.55,1.5)+vec3(0.,uSw,0.);float w=fb(q+1.4*vec3(fb(q*1.3+uSw*.3)))-.5;float w2=fb(q*vec3(2.6,1.1,2.6)+5.)-.5;float y=vH+w*.42+w2*.10;
 vec3 cc=mix(c0,c1,smoothstep(uSt.x-.10,uSt.x+.08,y));cc=mix(cc,c2,smoothstep(uSt.y-.13,uSt.y+.12,y));cc=mix(cc,c3,smoothstep(uSt.z-.18,uSt.z+.10,y));
-diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`).replace('#include <emissivemap_fragment>','float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(.62-.34*fr);'); };
+diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`).replace('#include <emissivemap_fragment>','float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(.42-.22*fr);'); };
     m.customProgramCacheKey = () => 'liquid'; const o = new Mesh(lg, m); o.frustumCulled = false; spin.add(o); u.o = o; return u;
   };
   const milk = { value: C('#fff') }, brew = { value: C('#000') }, sz1 = { value: .46 }, sz2 = { value: .5 };

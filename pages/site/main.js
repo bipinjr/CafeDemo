@@ -1,86 +1,116 @@
-// Everything on the page except the book: the order, the room by day and night, booking a table.
-import { changed, grow } from './book.js';
-import { word, clock, isOpen, isNight, status, times, days, sentence, OPEN } from './times.js';
-const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
-const root = document.documentElement, rs = n => '₹' + n;
+// One canvas for the whole site. Pages change underneath it; the camera or the drink carries you between them.
+import { WebGLRenderer, NeutralToneMapping, Color, Vector3, MathUtils } from 'three';
+import { makeStage, dishes } from './stage.js';
+import { makeWorld, V } from './world.js';
+import { home, flight, night } from './home.js';
+import { isNight } from './times.js';
+import * as ui from './ui.js';
+const { clamp, lerp, smoothstep: ss } = MathUtils, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const root = document.documentElement, BASE = new URL(root.dataset.base, location.href).href, canvas = $('#gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, hover = matchMedia('(hover:hover)').matches;
+const small = () => innerWidth < 700;
 
-/* the line at the top turns solid, with the small name in it, once the big name has gone by */
-new IntersectionObserver(([e]) => document.body.classList.toggle('past', !e.isIntersecting), { rootMargin: '-60px 0px 0px' }).observe($('h1'));
-
-/* order ahead */
-const order = new Map(), bar = $('#bar'), tray = $('#tray'), list = $('ul', tray);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-function stepper(li, box, name) {
-  const q = order.get(li) || 0, b = (t, label, d) => { const x = el('button', '', t); x.type = 'button'; x.setAttribute('aria-label', label); x.onclick = () => put(li, (order.get(li) || 0) + d, box, d); return x; };
-  box.replaceChildren(...q ? [b('−', `Remove one ${name}`, -1), el('i', '', q), b('+', `Add another ${name}`, 1)] : [b('Add', `Add ${name}`, 1)]);
-}
-const rows = $$('#menu li').map(li => {
-  const name = $('h3', li).textContent, box = el('span', 'add'); $('h3', li).after(el('span', 'price', rs(li.dataset.p))); li.append(box); stepper(li, box, name); return { li, name, box };
-});
-function put(li, q, box, d) {
-  const was = order.size, here = document.activeElement?.closest('.add') === box; q ? order.set(li, q) : order.delete(li);
-  for (const r of rows) if (r.li === li) stepper(li, r.box, r.name);
-  fill();
-  const spot = tray.open ? $$('.add', list).find(b => b.dataset.n === li.dataset.n) || $('#shut') : box; if (here || tray.open) ($$('button', spot).at(d < 0 ? 0 : -1) || spot).focus({ preventScroll: true });
-  if (!was && order.size) { bar.classList.add('drop'); setTimeout(() => bar.classList.remove('drop'), 300); }
-  changed();
-}
-rows.forEach((r, i) => r.li.dataset.n = i);
-const ready = () => isOpen(Date.now()) ? 'collect in 15 minutes' : `collect from ${clock(OPEN * 60)}`;
-function fill() {
-  let n = 0, sum = 0; for (const [li, q] of order) { n += q; sum += q * li.dataset.p; }
-  bar.hidden = !n; root.classList.toggle('has', n > 0); $('span', bar).textContent = `${n} ${n === 1 ? 'item' : 'items'}, ${ready()}`; $('b', bar).textContent = rs(sum); $('.sum b').textContent = rs(sum);
-  list.replaceChildren(...rows.filter(r => order.has(r.li)).map(r => { const x = el('li'), box = el('span', 'add'); box.dataset.n = r.li.dataset.n; stepper(r.li, box, r.name); x.append(el('span', '', r.name), box, el('span', 'price', rs(order.get(r.li) * r.li.dataset.p))); return x; }));
-  if (!n && tray.open && !$('form', tray).hidden) tray.close();
-}
-bar.onclick = () => {
-  $('form', tray).hidden = false; $('.thanks').hidden = true;
-  $('#when').replaceChildren(...(isOpen(Date.now()) ? ['In 15 minutes', 'In 30 minutes', 'In an hour'] : [`When we open at ${clock(OPEN * 60)}`]).map(t => new Option(t)));
-  tray.showModal();
+/* where the camera stands on each page: eye, what it looks at, how dark it is */
+export const PLACES = {
+  inside: { eye: V(8.7, 1.0, 1.65), aim: V(4.6, 6.2, 1.25) }, coffee: { eye: V(4.4, 5.3, 1.6), aim: V(3.2, 8.4, 1.2) }, garden: { eye: V(8.5, 2.3, 1.7), aim: V(11, 6.8, 2) },
+  nights: { eye: V(4.9, 2.7, 1.4), aim: V(.4, 2.3, 1.35), night: 1 }, book: { eye: V(6.6, 2.6, 1.9), aim: V(4.9, 5.2, .9) }, find: { eye: V(7.6, -7.4, 2.3), aim: V(6.4, 2, 1.7) },
 };
-$('#place').onclick = () => {
-  const when = $('#when').value; $('form', tray).hidden = true; $('.thanks').hidden = false; $('.thanks h2').textContent = `Ready ${when.toLowerCase()}. Pay ${$('.sum b').textContent} at the counter.`; $('.thanks h2').focus();
-  order.clear(); rows.forEach(r => stepper(r.li, r.box, r.name)); fill(); changed();
-};
-tray.addEventListener('click', e => { if (e.target === tray) tray.close(); });
+let R, S, W, page = '', alive = false, lost = 0, dpr = 1, inn = 1, entering = false, hole = 0, light = 0, p = 0, vel = 0, tops = [], dishP, slow = 0, menu3 = null, T0 = performance.now();
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, look = { yaw: 0, pitch: 0, ty: 0, tp: 0, fov: 0, tf: 0 }, view = { eye: V(6.6, -8.4, 2.5), aim: V(6.4, 2, 1.7), from: null, to: null, t: 1 };
+let done = 0, total = 1; const step = () => { done++; load(); };
+function load() { const f = Math.min(1, done / total); $('#load b').textContent = Math.round(f * 100); }
 
-/* a dish opens into its page */
-$$('[data-dish]').forEach(b => b.onclick = () => grow($('img', b), $(`#menu [data-k="${b.dataset.dish}"]`), b));
-
-/* the room starts with the light Bangalore has right now */
-const room = $('#room'); const light = night => { room.classList.toggle('isnight', night); $$('[data-light]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.light === 'night') === night)); };
-$$('[data-light]').forEach(b => b.onclick = () => light(b.dataset.light === 'night')); light(isNight(Date.now()));
-
-/* booking. x, y: the table on the plan; the rest places its lit picture. All in %, printed by tools/stills.mjs */
-const TABLES = [
-  { id: 'w2', name: 'Window seat', seats: 2, x: 10.7, y: 44, l: 0, t: 31.5, c: 33 },
-  { id: 'd2', name: 'Table by the arches', seats: 2, x: 54.4, y: 63.3, l: 38.1, t: 50.8, c: 50 },
-  { id: 'r1', name: 'Reading lounge', seats: 4, x: 82.3, y: 42.4, l: 66, t: 29.9, c: 50 },
-  { id: 'c1', name: 'Courtyard table', seats: 4, x: 67.2, y: 77.8, l: 50.9, t: 65.3, c: 50 },
-  { id: 'g1', name: 'Family booth', seats: 7, x: 87.1, y: 15.1, l: 67.4, t: 2.6, c: 60 },
-  { id: 't1', name: 'The long table', seats: 8, x: 52, y: 42.6, l: 35.7, t: 30.1, c: 50 },
-];
-const form = $('#form'), plan = $('#plan'), done = $('.done'), f = form.elements, options = (s, a, keep) => { s.replaceChildren(...a.map(([v, t]) => new Option(t, v))); if (a.some(([v]) => String(v) === keep)) s.value = keep; };
-for (const t of TABLES) {
-  const i = el('img', 'lit'); i.alt = ''; i.loading = 'lazy'; i.src = `img/lit-${t.id}.webp`; i.style.cssText = `left:${t.l}%;top:${t.t}%;--c:${t.c}%`; t.img = i;
-  const b = el('button'); b.type = 'button'; b.style.cssText = `left:${t.x}%;top:${t.y}%`; b.setAttribute('aria-label', `${t.name}, seats ${word(t.seats)}`); b.onclick = () => { f.table.value = t.id; choose(); }; t.btn = b; plan.append(i, b);
+/* 3D starts here, and starts again if the phone takes the graphics memory back */
+async function boot() {
+  R = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = NeutralToneMapping; R.transmissionResolutionScale = .5; dpr = Math.min(devicePixelRatio, small() ? 1.6 : 1.75); alive = true; size();
+  total = 20; done = 0; needStage(); await S.ready; const w = needWorld(); await Promise.all([S.food$, w]);
 }
-options(f.table, TABLES.map(t => [t.id, `${t.name}, seats ${word(t.seats)}`]));
-const table = () => TABLES.find(t => t.id === f.table.value);
-function choose() {
-  const t = table(); for (const q of TABLES) { q.img.classList.toggle('on', q === t); q.btn.setAttribute('aria-pressed', q === t); }
-  options(f.people, Array.from({ length: t.seats }, (_, i) => [i + 1, `${i + 1} ${i ? 'people' : 'person'}`]), f.people.value || '2'); done.textContent = '';
+function needStage() {
+  if (S) return S; const s = S = { food: {} };
+  s.ready = fetch(BASE + '3d/type.json').then(r => r.json()).then(t => { if (S !== s) return; Object.assign(s, makeStage(R, t, { small: small() })); step(); rows(); });
+  s.food$ = s.ready.then(() => dishP ||= dishes(BASE + '3d/')).then(D => { if (S !== s) return; for (const n of ['burger', 'croissant', 'cheesecake', 'flatwhite', 'pour']) s.addFood(n, Object.entries(D).filter(([k]) => k.replace(/\d+$/, '') === n)); step(); });
+  s.food$.catch(() => {}); return s;
 }
-function setDays() { options(f.day, days(Date.now()).map(d => [d.i, d.label]), f.day.value); setTimes(); }
-function setTimes() { options(f.time, times(+f.day.value, Date.now()).map(m => [m, clock(m)]), f.time.value || '1080'); done.textContent = ''; }
-f.table.onchange = choose; f.day.onchange = setTimes; f.time.onchange = f.people.onchange = () => { done.textContent = ''; };
-form.onsubmit = e => {
-  e.preventDefault(); const had = f.time.value + f.day.value; setDays(); // the page may have been open for hours
-  if (had !== f.time.value + f.day.value) { done.textContent = 'That time has just passed. Please check the new one and book again.'; return; }
-  const d = days(Date.now()).find(q => q.i === +f.day.value); done.textContent = sentence(table().name, +f.people.value, d.said, +f.time.value); done.append(el('span', '', 'This is a sample, so nothing was really booked.')); done.scrollIntoView({ block: 'nearest' });
-};
-setDays(); choose();
+function needWorld() { if (W) return W.ready; const w = W = makeWorld(R, BASE + 'room/', { small: small() }); w.size(innerWidth, innerHeight, dpr); w.U.uMix.value = light; return w.ready = w.load(step).then(() => { w.on = true; ui.tables(w.H.tables); }); }
+function rows() { if (!S?.layWord) return; const v = S.size(innerWidth, innerHeight); S.layWord(['TALE &', 'TUMBLER'], v.vw * (small() ? .92 : .95), small() ? 2.6 : Math.min(1.25, 1.9 / (innerWidth / innerHeight)), small() ? .14 : .2); }
+function size() { R.setPixelRatio(dpr); R.setSize(innerWidth, innerHeight, false); rows(); W?.size(innerWidth, innerHeight, dpr); measure(); }
+function measure() { tops = $$('main > section').map(s => s.offsetTop); }
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); alive = false; lost++; root.classList.add('still'); });
+canvas.addEventListener('webglcontextrestored', () => { S = W = menu3 = null; dishP = null; if (lost > 2) return; boot().then(() => { root.classList.remove('still'); enterPage(); }).catch(still); });
+function still() { alive = false; root.classList.add('still', 'in'); $('#load').hidden = true; }
 
-/* find us */
-$('#now').textContent = status(Date.now());
-$$('[data-note]').forEach(b => b.onclick = () => { $('.note', b.closest('div')).textContent = b.dataset.note; });
+/* how far down the page we are, counted in sections */
+function where() { const y = scrollY; let i = 0; while (i < tops.length - 1 && tops[i + 1] <= y) i++; const n = tops[i + 1] ?? document.body.scrollHeight; return i + clamp((y - tops[i]) / Math.max(1, n - tops[i]), 0, 1); }
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame); if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; const t = calm ? 1.2 : (now - T0) / 1000, k = calm ? 1 : 1 - Math.exp(-dt * 7), w = innerWidth, h = innerHeight;
+  if (!document.hidden && dt > .001) { slow = lerp(slow, dt, .04); if (slow > .034 && dpr > .8 && now - T0 > 6000) { dpr = Math.max(.8, dpr * .82); slow = .016; size(); } }
+  const p0 = p; p = lerp(p, where(), k); if (Math.abs(p - where()) < 1e-4) p = where(); vel = lerp(vel, clamp((p - p0) / Math.max(dt, .001) * .12, -.5, .5), .12); mouse.x = lerp(mouse.x, mouse.tx, k * .5); mouse.y = lerp(mouse.y, mouse.ty, k * .5);
+  if (entering && inn < 1) { inn = calm ? 1 : Math.min(1, inn + dt / 2.6); if (inn >= 1) entering = false; }
+  const isHome = page === 'home', onStage = isHome || page === 'menu' || page === 'lost', target = onStage ? 0 : 3.4; let sk = null;
+  R.setRenderTarget(null); R.clear();
+  if (S?.draw) {
+    if (isHome) { sk = home(p, w, h, t, S, inn); hole = Math.max(sk.hole, hole > sk.hole ? hole - dt * 4 : 0); sk.hole = hole; }
+    else { hole = calm ? target : clamp(hole + Math.sign(target - hole) * dt * (hole < .8 ? 1.6 : 4), 0, 3.4); if (page === 'menu' && menu3) sk = menu3.pose(t, w, h, dt, p); }
+    if (!sk && hole < 3.4) { sk = home(0, w, h, t, S, 1); sk.hole = hole; sk.word = 0; sk.drink = Math.max(0, 1 - hole); }
+    if (sk && !root.classList.contains('in')) { const f = Math.min(1, done / total); S.fillNow = lerp(S.fillNow || 0, f, k * .6); Object.assign(sk, { word: 0, beans: 0, straw: 0, slice: 0, solid: 0, fill: S.fillNow * .86, x: 0, y: small() ? .35 : .15, size: small() ? 1.3 : 1.7, turn: t * .7, apart: 0, bgA: DARK[0], bgB: DARK[1], hole: 0 }); }
+    else if (sk && inn < 1) { sk.solid = ss(inn, 0, .3); sk.fill = 1; sk.x *= ss(inn, .1, .8); }
+  }
+  // the room is drawn whenever any of it can be seen
+  if (W?.on && hole > .01 && root.classList.contains('in')) {
+    if (isHome) { flight(p, W.cam, mouse.x, mouse.y, t); view.eye.copy(W.cam.position); W.cam.getWorldDirection(view.aim).multiplyScalar(3).add(view.eye); light = night(p); view.t = 1; } else stand(dt, t);
+    W.U.uMix.value = light; W.draw(t);
+  }
+  if (sk && sk.hole < 3.3) { const z = S.size(w, h), sc = 12.3 / 11; Object.assign(sk, { mx: mouse.x, my: mouse.y, px: hover ? mouse.x * z.vw / 2 : 99, py: mouse.y * z.vh / 2, vel }); R.clearDepth(); S.draw(sk, t); if (page !== 'menu') for (const n in S.food) if (n !== 'burger') S.food[n].visible = false; R.render(S.scene, S.cam); }
+  ui.tick(p, page, W?.on && hole > 3 ? W.cam : null);
+}
+const DARK = [new Color('#17131c'), new Color('#1f1927')], q1 = new Vector3(), q2 = new Vector3();
+function stand(dt, t) {
+  const c = W.cam; if (view.t < 1 && view.to) { view.t = calm ? 1 : Math.min(1, view.t + dt / view.sec); const e = view.t * view.t * (3 - 2 * view.t); view.eye.lerpVectors(view.from.eye, view.to.eye, e); view.eye.y += Math.sin(e * Math.PI) * view.lift; view.aim.lerpVectors(view.from.aim, view.to.aim, e); light = lerp(view.from.light, view.to.light, e); }
+  const k = 1 - Math.exp(-dt * 8); look.yaw = lerp(look.yaw, look.ty, k); look.pitch = lerp(look.pitch, look.tp, k); look.fov = lerp(look.fov, look.tf, k);
+  c.fov = clamp((small() ? 68 : 48) - look.fov, 16, 80); c.updateProjectionMatrix(); c.position.copy(view.eye); if (!calm) c.position.y += Math.sin(t * .6) * .008; c.lookAt(view.aim); c.rotation.order = 'YXZ'; c.rotation.y += look.yaw - mouse.x * .05; c.rotation.x = clamp(c.rotation.x + look.pitch + mouse.y * .03, -1.4, 1.3); c.rotation.z = 0;
+}
+export function goTo(eye, aim, sec = 1.8, dark = view.to?.light ?? light) { view.aim = W ? W.cam.getWorldDirection(q1).multiplyScalar(eye.distanceTo(aim)).add(W.cam.position).clone() : view.aim; look.yaw = look.ty = look.pitch = look.tp = look.tf = 0; view.from = { eye: view.eye.clone(), aim: view.aim.clone(), light }; view.to = { eye: eye.clone(), aim: aim.clone(), light: dark }; view.t = 0; view.sec = sec; view.lift = Math.min(.35, view.eye.distanceTo(eye) * .04); }
+export const setLight = v => { if (view.to) view.to.light = v; if (view.t >= 1) light = v; };
+export const getLight = () => light;
+
+/* going to another page: fetch it, swap the words, let the camera travel */
+async function go(url, push = true) {
+  const u = new URL(url, location.href); let html; root.classList.add('leaving');
+  try { const r = await fetch(u); if (!r.ok) throw 0; html = await r.text(); } catch { location.href = u; return; }
+  const d = new DOMParser().parseFromString(html, 'text/html'); if (!$('#main', d)) { location.href = u; return; }
+  await new Promise(r => setTimeout(r, calm ? 0 : 260)); if (push) history.pushState(null, '', u);
+  document.title = d.title; $('#main').replaceWith($('#main', d)); $('#step').replaceWith($('#step', d)); document.body.dataset.page = d.body.dataset.page; scrollTo({ top: 0, behavior: 'instant' }); p = 0; root.classList.remove('leaving'); enterPage(); $('#main').focus({ preventScroll: true });
+}
+async function enterPage() {
+  page = document.body.dataset.page; measure(); ui.enter(page); const pl = PLACES[page];
+  if (!alive) return; if (menu3 && page !== 'menu') { menu3.free(); menu3 = null; }
+  if (pl) { needWorld(); goTo(pl.eye, pl.aim, 2.4, pl.night ?? (isNight(Date.now()) ? 1 : 0)); }
+  if (page === 'menu') { const s = needStage(); await s.food$; const m = await import('./magic.js'); if (page === 'menu' && !menu3) menu3 = m.magic(s, { small, calm, base: BASE }); }
+}
+addEventListener('popstate', () => go(location.href, false));
+document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target || !a.href.startsWith(BASE) || a.hash || !alive) return; e.preventDefault(); ui.shut(); if (a.href !== location.href) go(a.href); });
+addEventListener('resize', () => { if (alive) size(); }); new ResizeObserver(measure).observe(document.body);
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = 1 - e.clientY / innerHeight * 2; } });
+addEventListener('deviceorientation', e => { if (e.gamma == null || hover) return; mouse.tx = clamp(e.gamma / 30, -1, 1); mouse.ty = clamp((45 - e.beta) / 40, -1, 1); });
+
+/* drag to look around the room, pinch or wheel to lean in. The page still scrolls up and down */
+const touch = new Map(); let gap = 0;
+const free = () => PLACES[page] && hole > 3;
+canvas.addEventListener('pointerdown', e => { if (!free()) return; touch.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); });
+addEventListener('pointermove', e => { const q = touch.get(e.pointerId); if (!q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; if (touch.size === 2) { const [a, b] = touch.values(), g = Math.hypot(a.x - b.x, a.y - b.y); if (gap) look.tf = clamp(look.tf + (g - gap) * .12, -10, 34); gap = g; return; } const s = .0042 * (1 - look.fov / 60); look.ty += dx * s; look.tp = clamp(look.tp + dy * s, -.9, .9); });
+const end = e => { const q = touch.get(e.pointerId); touch.delete(e.pointerId); gap = 0; if (q && Math.hypot(e.clientX - q.x0, e.clientY - q.y0) < 6) ui.tap?.(e, W); }; addEventListener('pointerup', end); addEventListener('pointercancel', end);
+canvas.addEventListener('wheel', e => { if (free() && e.ctrlKey) { e.preventDefault(); look.tf = clamp(look.tf - e.deltaY * .08, -10, 34); } }, { passive: false });
+addEventListener('keydown', e => { if (!free() || e.target.closest('input,select,button,a,dialog')) return; if (e.key === 'ArrowLeft') look.ty += .25; if (e.key === 'ArrowRight') look.ty -= .25; });
+
+/* begin */
+ui.start({ go, goTo, setLight, getLight, V, BASE, look, PLACES, stage: () => S, menu: () => menu3 });
+page = document.body.dataset.page; measure();
+const come = quiet => { inn = 0; entering = true; root.classList.add('in'); try { sessionStorage.seen = 1; } catch {} $('#load').classList.add('off'); setTimeout(() => { $('#load').hidden = true; }, 700); if (!quiet) import('./sound.js').then(m => m.on()); enterPage(); };
+let seen = false; try { seen = !!sessionStorage.seen; } catch {}
+if (!window.WebGL2RenderingContext) still(); else {
+  inn = 0; requestAnimationFrame(frame);
+  boot().then(() => { root.classList.add('ready'); if (seen) come(true); else $('#come').focus({ preventScroll: true }); }).catch(e => { console.warn(e); still(); });
+  $('#come').onclick = () => come(false); $('#hush').onclick = () => come(true);
+}
+if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.T = { get S() { return S; }, get W() { return W; }, R: () => R, get p() { return p; }, set inn(v) { inn = v; }, view, look, get lost() { return lost; } };

@@ -1,164 +1,47 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-base="./">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tale &amp; Tumbler, a cafe and reading room in Bangalore</title>
-<meta name="description" content="Filter coffee in a brass tumbler, plates to share and a wall of books. See the menu, book a table or order ahead. Open 8 am to 11 pm.">
+<title>Tale &amp; Tumbler, a cafe in Bangalore</title>
+<meta name="description" content="Our own roastery, a glasshouse with a tree in it, and records until late. A cafe in Bangalore, in 3D.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#8E3B2A">
-<link rel="icon" href="img/icon.webp">
+<meta name="theme-color" content="#17131c">
+<link rel="icon" href="./img/icon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap">
-<link rel="stylesheet" href="app.css">
-<link rel="preload" as="image" href="frames/00.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700;800&family=Funnel+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="./app.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
-<div id="page">
-<header class="top">
-  <a href="#menu" data-menu>Menu</a>
-  <a href="#opening" class="small" tabindex="-1" aria-hidden="true">Tale &amp; Tumbler</a>
-  <a href="#book">Book a table</a>
+<body data-page="home" data-name="Tale &amp; Tumbler">
+<canvas id="gl" data-cur="" aria-hidden="true"></canvas>
+<header>
+<a class="logo" href="./">Tale &amp; Tumbler</a><span id="where" aria-hidden="true"></span>
+<button type="button" class="key small" id="open">Menu and pages</button>
 </header>
-<main>
-  <section id="opening">
-    <div class="ground"></div>
-    <img class="first" src="frames/00.webp" alt="" width="540" height="720">
-    <canvas id="film" role="img" aria-label="Filter coffee being poured into a brass tumbler"></canvas>
-    <div class="say">
-      <h1>Tale &amp; Tumbler</h1>
-      <p>A cafe and reading room in Bangalore.</p>
-      <button class="main brass" id="open" type="button">See the menu</button>
-    </div>
-  </section>
-
-  <section id="dishes">
-    <h2>Start with one of these</h2>
-    <ul class="dishes">
-      <li><button type="button" data-dish="tumbler"><img src="img/dish-coffee.webp" alt="Filter coffee in a brass tumbler and saucer" width="1080" height="1200" loading="lazy"><span class="name">Tumbler filter coffee</span><span class="cost">₹70</span></button></li>
-      <li><button type="button" data-dish="toast"><img src="img/dish-toast.webp" alt="French toast on a banana leaf with berries and cream" width="1080" height="1200" loading="lazy"><span class="name">Banana leaf French toast</span><span class="cost">₹240</span></button></li>
-      <li><button type="button" data-dish="custard"><img src="img/dish-custard.webp" alt="Set custard under dark coffee caramel, two coffee beans on top" width="1080" height="1200" loading="lazy"><span class="name">Filter coffee custard</span><span class="cost">₹160</span></button></li>
-    </ul>
-  </section>
-
-  <section id="room" aria-labelledby="roomh">
-    <h2 id="roomh" class="hide">The room by day and by night</h2>
-    <div class="light">
-      <picture><source media="(min-width:900px)" srcset="img/room-wide-day.webp"><img src="img/room-tall-day.webp" alt="A long table on patterned tiles, paper lanterns above it and a wall of books behind" width="1080" height="1620" loading="lazy"></picture>
-      <picture class="night"><source media="(min-width:900px)" srcset="img/room-wide-night.webp"><img src="img/room-tall-night.webp" alt="" width="1080" height="1620" loading="lazy"></picture>
-    </div>
-    <div class="switch" role="group" aria-label="See the room">
-      <button type="button" aria-pressed="true" data-light="day">Day</button>
-      <button type="button" aria-pressed="false" data-light="night">Night</button>
-      <p class="day">8 am to 6 pm. The window seats go first.</p>
-      <p class="night">6 pm to 11 pm. The lanterns come on.</p>
-      <a href="../view/">Walk around inside</a>
-    </div>
-  </section>
-
-  <section id="book" tabindex="-1" aria-labelledby="bookh">
-    <div class="ask">
-      <h2 id="bookh">Book a table</h2>
-      <p>Tap one in the room, or choose below.</p>
-    </div>
-    <div class="plan" id="plan">
-      <img src="img/plan.webp" alt="" width="1080" height="1404" loading="lazy">
-    </div>
-    <form id="form">
-      <label class="wide">Table<select name="table"></select></label>
-      <label>Day<select name="day"></select></label>
-      <label>Time<select name="time"></select></label>
-      <label class="wide">People<select name="people"></select></label>
-      <button class="main red" type="submit">Book this table</button>
-      <p class="done" role="status" tabindex="-1"></p>
-    </form>
-    <noscript><p>Booking needs JavaScript. You can also just walk in.</p></noscript>
-  </section>
-
-  <section id="find">
-    <h2>Find us</h2>
-    <div class="where">
-      <p>12 Lantern Lane, Bangalore</p>
-      <p>8 am to 11 pm, every day</p>
-      <p class="now" id="now"></p>
-      <p class="links"><button type="button" data-note="Tale &amp; Tumbler is made up, so there is nowhere to drive to. On a real site this opens the map.">Directions</button><button type="button" data-note="Tale &amp; Tumbler is made up, so there is no number. On a real site this starts a call.">Call</button></p>
-      <p class="note" role="status"></p>
-    </div>
-    <div class="insta">
-      <div class="three"><img src="img/court.webp" alt="The courtyard with its clay lattice and tree" width="720" height="720" loading="lazy"><img src="img/swing.webp" alt="The swing in front of a painted sun" width="720" height="720" loading="lazy"><img src="img/counter.webp" alt="The green tiled counter in the evening" width="720" height="720" loading="lazy"></div>
-      <button type="button" data-note="Tale &amp; Tumbler is made up, so it has no account. On a real site this opens Instagram.">Instagram</button>
-      <p class="note" role="status"></p>
-    </div>
-  </section>
+<main id="main" tabindex="-1">
+<section class="beat on" style="--h:170"><div class="say low"><h1 class="hide">Tale &amp; Tumbler</h1><p class="lead">Roastery, glasshouse and records until late. Bangalore.</p></div></section>
+<section class="beat" style="--h:150" data-cur="Sip"><div class="say left"><h2>Iced jaggery latte</h2><p>Double shot, cold milk, jaggery syrup. Stir it or don’t.</p><b class="cost">₹220</b><button type="button" class="key" data-add="latte" data-count="latte">Add to order</button></div></section>
+<section class="beat" style="--h:190"><ul class="parts"><li>Jaggery milk</li><li>Double espresso</li><li>Clear ice</li><li>Chikmagalur beans</li></ul></section>
+<section class="beat" style="--h:170" data-cur="Sip"><div class="say right"><h2>Strawberry matcha</h2><p>Crushed strawberry at the bottom, cream, then matcha poured last.</p><b class="cost">₹290</b><button type="button" class="key" data-add="matcha" data-count="matcha">Add to order</button></div></section>
+<section class="beat" style="--h:170" data-cur="Sip"><div class="say left"><h2>Orange espresso tonic</h2><p>Tonic, orange and a shot floated on top. Sharp and cold.</p><b class="cost">₹260</b><button type="button" class="key" data-add="tonic" data-count="tonic">Add to order</button></div></section>
+<section class="beat" style="--h:230"><div class="say right"><h2>Double smash burger</h2><p>Two crisp patties, two slices of cheese, tomato, butter bun.</p><b class="cost">₹390</b><button type="button" class="key" data-add="burger" data-count="burger">Add to order</button></div></section>
+<section class="beat" style="--h:170"><div class="say card"><h2>Come through the glass</h2><p>The whole front is a window. The door is always the open bit.</p></div></section>
+<section class="beat" style="--h:170"><div class="say card right"><h2>We roast on Tuesdays</h2><p>The green drum at the back. Get here by ten and the street smells of it.</p><a class="key" href="coffee/">See the bar</a></div></section>
+<section class="beat" style="--h:170"><div class="say card left"><h2>A tree grows inside</h2><p>A pink tabebuia under glass, with three tables around it.</p><a class="key" href="garden/">Sit in the garden</a></div></section>
+<section class="beat" style="--h:190"><div class="say card right"><h2>After six, records</h2><p>Lamps down, neon on. Pick something from the shelf.</p><a class="key" href="nights/">Stay for the night</a></div></section>
+<section class="beat" style="--h:110"><div class="say card"><h2>Save me a seat</h2><p>Tap a table in the room, sit down and see the view from it.</p><a class="key" href="book/">Pick a table</a></div></section>
 </main>
-<footer>
-  <b>Tale &amp; Tumbler</b>
-  <p>A sample website for a cafe that doesn’t exist. Bookings and orders made here go nowhere and nothing you type is kept.</p>
-</footer>
-</div>
-
-<section id="menu" aria-label="Menu" tabindex="-1">
-  <div class="book">
-    <article class="page" aria-labelledby="h0">
-      <h2 id="h0">Coffee</h2>
-      <ul>
-        <li data-p="70" data-k="tumbler"><h3>Tumbler filter coffee</h3><p>Strong decoction, hot milk, sugar if you ask.</p></li>
-        <li data-p="80"><h3>Jaggery filter coffee</h3><p>Sweetened with jaggery instead of sugar.</p></li>
-        <li data-p="60"><h3>Black decoction</h3><p>Short and strong, no milk.</p></li>
-        <li data-p="160"><h3>Iced coconut coffee</h3><p>Cold decoction and coconut milk over ice.</p></li>
-        <li data-p="170"><h3>Cardamom cappuccino</h3><p>Crushed green cardamom in the milk.</p></li>
-      </ul>
-      <nav aria-label="Pages"><button type="button" class="next">Turn to Plates</button></nav>
-    </article>
-    <article class="page" aria-labelledby="h1">
-      <h2 id="h1">Plates</h2>
-      <ul>
-        <li data-p="240" data-k="toast"><h3>Banana leaf French toast</h3><p>Thick bread, served on the leaf with berries.</p></li>
-        <li data-p="220"><h3>Podi butter toast and eggs</h3><p>Spiced lentil powder, butter, two eggs.</p></li>
-        <li data-p="260"><h3>Mushroom ghee roast sandwich</h3><p>Mushrooms cooked in red chilli and ghee.</p></li>
-        <li data-p="210"><h3>Ragi waffle</h3><p>Finger millet, with coconut chutney.</p></li>
-        <li data-p="150"><h3>Curry leaf fries</h3><p>Salted, with fried curry leaves.</p></li>
-      </ul>
-      <nav aria-label="Pages"><button type="button" class="prev">Back to Coffee</button><button type="button" class="next">Turn to Sweet</button></nav>
-    </article>
-    <article class="page" aria-labelledby="h2">
-      <h2 id="h2">Sweet</h2>
-      <ul>
-        <li data-p="220"><h3>Coconut tres leches</h3><p>Sponge soaked in coconut milk.</p></li>
-        <li data-p="260"><h3>Berry coffee cake</h3><p>Chocolate layers, white icing, fresh berries.</p></li>
-        <li data-p="160" data-k="custard"><h3>Filter coffee custard</h3><p>Set with strong decoction, coffee caramel on top.</p></li>
-        <li data-p="140"><h3>Jaggery banana bread</h3><p>Toasted, with salted butter.</p></li>
-      </ul>
-      <nav aria-label="Pages"><button type="button" class="prev">Back to Plates</button></nav>
-    </article>
-    <article class="page" aria-labelledby="h3">
-      <h2 id="h3">You read to the end</h2>
-      <p class="tale">Most people stop at the cakes. This one isn’t on the board.</p>
-      <ul>
-        <li data-p="120"><h3>One pour, two tumblers</h3><p>A strong coffee split between two people and one saucer.</p></li>
-      </ul>
-      <nav aria-label="Pages"><button type="button" class="prev">Back to Sweet</button></nav>
-    </article>
-  </div>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <button type="button" id="close">Close</button>
-</section>
-
-<button type="button" id="bar" hidden><img src="img/token.webp" alt="" width="36" height="36"><span></span><b></b></button>
-
-<dialog id="tray" aria-labelledby="trayh">
-  <form method="dialog">
-    <h2 id="trayh">Your order</h2>
-    <ul></ul>
-    <p class="sum"><span>Total</span><b></b></p>
-    <label>Collect<select id="when"></select></label>
-    <button type="button" class="main red" id="place">Order, pay at the counter</button>
-    <button class="plain" id="shut">Close</button>
-  </form>
-  <div class="thanks" hidden><h2 tabindex="-1"></h2><p>This is a sample site, so nothing was sent and nothing is being made.</p><form method="dialog"><button class="main red">Close</button></form></div>
-</dialog>
-<script type="module" src="app.js"></script>
+<div id="spots"></div>
+<nav id="step" aria-label="Previous and next page"><a class="key small" href="./find/">Previous<span>Find us</span></a><a class="key small" href="./menu/">Next<span>Open the menu</span></a></nav>
+<p id="note" role="status"></p>
+<button type="button" class="key" id="bar" hidden><i id="stamp" aria-hidden="true">T&amp;T</i><span></span><b></b></button>
+<dialog id="nav" aria-label="Pages"><ul><li><a href="./">Home</a></li><li><a href="./menu/">Menu</a></li><li><a href="./inside/">Inside</a></li><li><a href="./coffee/">The bar</a></li><li><a href="./garden/">The garden</a></li><li><a href="./nights/">Nights</a></li><li><a href="./book/">Book a table</a></li><li><a href="./find/">Find us</a></li><li><a href="./../view/" data-out>The first room</a></li></ul><div class="row"><button type="button" class="key" data-sound aria-pressed="false">Sound off</button><button type="button" class="key shut">Close</button></div><p>A sample site for a cafe that doesn’t exist. Orders and bookings go nowhere, and your order is kept only on this phone.</p></dialog>
+<dialog id="tray" aria-labelledby="trayh"><div class="ask"><h2 id="trayh">Your order</h2><p class="none">Nothing here yet. Add something from the menu.</p><ul></ul><p class="total"><span>Total</span><b id="sum"></b></p><label>Collect<select id="when"></select></label><button type="button" class="key hold" id="place">Hold to order, pay at the counter</button><button type="button" class="plain shut">Close</button></div><div class="thanks" hidden><h2 tabindex="-1"></h2><p>This is a sample site, so nothing was sent and nothing is being made.</p><button type="button" class="key shut">Close</button></div></dialog>
+<div id="load"><p><b>0</b></p><div class="row"><button type="button" class="key" id="come">Come in, sound on</button><button type="button" class="key quiet" id="hush">Come in quietly</button></div></div>
+<i id="drop" aria-hidden="true"></i>
+<noscript><style>#load{display:none}</style></noscript>
+<script type="module" src="./js/main.js"></script>
 </body>
 </html>
