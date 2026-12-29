@@ -80,3 +80,4 @@ Only for changing the 3D room or making new pictures: Python 3.11 to 3.13 and `p
 - `blender/fix_light.py` has already run on `pages/view/3d/cafe.bin`. Run it again only after a fresh `cafe.bin` is exported, then `node tools/stills.mjs`.
 - The address, hours, dishes and prices are made up. The menu lives in `pages/site/index.html`, the hours in `pages/site/times.js`.
 - On page one the coffee pours by itself once a visit. The gold dust also plays once a visit, after that the book opens quickly.
+- Ready for Vercel: import the repository and press Deploy, `vercel.json` holds the settings. Only `site` and `view` are published, the lab pages stay out. Not deployed yet, that still needs the owner.

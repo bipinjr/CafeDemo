@@ -1,0 +1,7 @@
+.venv
+.shots
+.git
+node_modules
+dist
+blender
+docs

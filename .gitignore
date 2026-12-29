@@ -6,3 +6,5 @@ blender/tmp_*
 .DS_Store
 Thumbs.db
 *.log
+dist/
+.vercel/
