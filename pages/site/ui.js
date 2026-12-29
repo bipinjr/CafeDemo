@@ -4,7 +4,7 @@ import { MENU, SECRET, dish } from './menu.js';
 import { word, clock, isOpen, isNight, status, times, days, sentence, OPEN } from './times.js';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], rs = n => '₹' + n, root = document.documentElement;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let X, TABLES = [], spots = [], page = '', seat = null; const v = new Vector3();
+let beat = -1, X, TABLES = [], spots = [], page = '', seat = null; const v = new Vector3();
 const keep = { get: (k, d) => { try { return JSON.parse(localStorage['tt.' + k]) ?? d; } catch { return d; } }, set: (k, x) => { try { localStorage['tt.' + k] = JSON.stringify(x); } catch {} } };
 
 /* the order, kept on this phone only */
@@ -32,8 +32,10 @@ export function start(x) {
   hold($('#place'), () => { const w = $('#when').value.toLowerCase(), t = rs(sum()); $('#tray .ask').hidden = true; $('#tray .thanks').hidden = false; const h = $('#tray .thanks h2'); h.textContent = `Ready ${w}. Pay ${t} at the counter.`; h.focus(); order = {}; keep.set('order', order); fill(); });
   for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('.shut')) d.close(); });
   document.addEventListener('click', e => { const a = e.target.closest('[data-add]'); if (a) put(a.dataset.add, 1, a); const n = e.target.closest('[data-note]'); if (n) $('#note').textContent = n.dataset.note; const s = e.target.closest('[data-sound]'); if (s) import('./sound.js').then(m => { const on = m.toggle(); $$('[data-sound]').forEach(b => { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', on); }); }); });
-  if (matchMedia('(hover:hover)').matches) cursor(); else addEventListener('pointerdown', e => { const r = el('i', 'ripple'); r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.append(r); setTimeout(() => r.remove(), 520); }, { passive: true });
+  if (matchMedia('(hover:hover)').matches) cursor(); else addEventListener('pointerdown', ripple, { passive: true });
 }
+
+export function ripple(e) { const r = el('i', 'ripple'); r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.append(r); setTimeout(() => r.remove(), 520); }
 
 /* a drop of coffee that follows the mouse and says what a click will do */
 let cx = 0, cy = 0, mx = -99, my = -99, cur;
@@ -51,7 +53,7 @@ const SPOTS = {
 };
 function ring(x, y, z, label, plain) { const b = el('button', 'spot' + (plain ? ' named' : '')); b.type = 'button'; if (plain) b.textContent = label; else b.setAttribute('aria-label', label); b.dataset.at = [x, y, z]; b.pos = X.V(x, y, z); $('#spots').append(b); spots.push(b); return b; }
 export function enter(pg) {
-  page = pg; seat = null; spots.forEach(b => b.remove()); spots = []; if (!X) return; fill(); $('#note').textContent = ''; $$('#nav a').forEach(a => { a.href === location.href ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); $('#where').textContent = document.body.dataset.name || '';
+  page = pg; seat = null; beat = -1; spots.forEach(b => b.remove()); spots = []; if (!X) return; fill(); $('#note').textContent = ''; $$('#nav a').forEach(a => { a.href === location.href ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); $('#where').textContent = document.body.dataset.name || '';
   if (pg === 'inside') for (const [n, x, y, z, to, plain] of SPOTS.inside) { const b = ring(x, y, z, n, plain); b.onclick = () => X.go(X.BASE + to); }
   if (pg === 'coffee') for (const [k, x, y, z] of SPOTS.coffee) { const d = dish(k), b = ring(x, y, z, `${d.name}, ${rs(d.p)}`); b.onclick = () => { X.goTo(X.V(x + .1, y - .75, z + .22), X.V(x, y, z - .06), 1.2); show(d); }; }
   if (pg === 'book') book(); const sl = $('#light'); if (sl) { const n = pg === 'nights' || isNight(Date.now()); sl.value = n ? 100 : 0; sl.oninput = () => X.setLight(sl.value / 100); }
@@ -73,7 +75,6 @@ function book() {
 }
 
 /* every frame: which words show, where the rings sit, how the drop stretches */
-let beat = -1;
 export function tick(p, pg, cam) {
   if (pg === 'home') { const b = Math.floor(p + .42); if (b !== beat) { beat = b; $$('.beat').forEach((s, i) => s.classList.toggle('on', i === b)); } } else beat = -1;
   const w = innerWidth, h = innerHeight; for (const b of spots) { let on = false; if (cam) { v.copy(b.pos).project(cam); on = v.z < 1 && Math.abs(v.x) < .96 && Math.abs(v.y) < .88; if (on) b.style.transform = `translate(${((v.x + 1) * w / 2).toFixed(1)}px,${((1 - v.y) * h / 2).toFixed(1)}px) translate(-50%,-50%)`; } if (b.hidden === on) b.hidden = !on; }

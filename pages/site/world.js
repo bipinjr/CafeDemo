@@ -127,7 +127,7 @@ void main(){vec3 n=normalize(p);float y=n.y;vec3 d=mix(vec3(.90,.91,.90),vec3(.4
   function size(w, h, dpr) { W = w; Hh = h; cam.aspect = w / h; cam.updateProjectionMatrix(); U.uRes.value.set(w * dpr, h * dpr); if (!small) { refl?.dispose(); refl = new WebGLRenderTarget(Math.max(2, w * dpr >> 1), Math.max(2, h * dpr >> 1), { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, samples: 0 }); U.uRefl.value = refl.texture; } }
   function draw(t) {
     if (!H) return; U.uT.value = t; const k = Hh * renderer.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360)); for (const p of [halo, petals]) p.material.uniforms.uPx.value = k; U.uCam.value.copy(cam.position); cam.updateMatrixWorld();
-    U.uExp.value = lerp(1.18, 1.75, U.uMix.value);
+    U.uExp.value = lerp(.74, 1.75, U.uMix.value);
     const inside = cam.position.y < 9;
     if (refl && U.uMir.value > 0 && inside) { const m0 = U.uMir.value; U.uMir.value = 0; U.uFlip.value = -1; root.scale.y = -1; root.updateMatrixWorld(true); for (const f of floors) f.visible = false; halo.visible = petals.visible = false; root.userData.sky.visible = false; renderer.setRenderTarget(refl); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null); root.scale.y = 1; root.updateMatrixWorld(true); for (const f of floors) f.visible = true; halo.visible = petals.visible = root.userData.sky.visible = true; U.uFlip.value = 1; U.uMir.value = m0; }
     renderer.render(scene, cam);

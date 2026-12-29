@@ -5,14 +5,14 @@ const add = k => `<button type="button" class="key" data-add="${k}" data-count="
 const item = (k, cls = '') => `<div class="say ${cls}"><h2>${d[k].name}</h2><p>${d[k].say}</p><b class="cost">${rs(d[k].p)}</b>${add(k)}</div>`;
 const P = [
   { id: 'home', name: 'Tale & Tumbler', dir: '', title: 'Tale & Tumbler, a cafe in Bangalore', desc: 'Our own roastery, a glasshouse with a tree in it, and records until late. A cafe in Bangalore, in 3D.', next: ['menu/', 'Open the menu'], prev: ['find/', 'Find us'], html: `
-<section class="beat on" style="--h:170"><div class="say low"><h1 class="hide">Tale &amp; Tumbler</h1><p class="lead">Roastery, glasshouse and records until late. Bangalore.</p></div></section>
+<section class="beat on" style="--h:170"><div class="say low"><h1 class="hide">Tale &amp; Tumbler</h1><p class="lead">A Bangalore cafe with its own roastery, a tree, and records until late.</p></div></section>
 <section class="beat" style="--h:150" data-cur="Sip">${item('latte', 'left')}</section>
 <section class="beat" style="--h:190"><ul class="parts">${d.latte.in.map(x => `<li>${x}</li>`).join('')}</ul></section>
 <section class="beat" style="--h:170" data-cur="Sip">${item('matcha', 'right')}</section>
 <section class="beat" style="--h:170" data-cur="Sip">${item('tonic', 'left')}</section>
 <section class="beat" style="--h:230">${item('burger', 'right')}</section>
 <section class="beat" style="--h:170"><div class="say card"><h2>Come through the glass</h2><p>The whole front is a window. The door is always the open bit.</p></div></section>
-<section class="beat" style="--h:170"><div class="say card right"><h2>We roast on Tuesdays</h2><p>The green drum at the back. Get here by ten and the street smells of it.</p><a class="key" href="coffee/">See the bar</a></div></section>
+<section class="beat" style="--h:170"><div class="say card right"><h2>We roast on Tuesdays</h2><p>The pink drum at the back. Get here by ten and the street smells of it.</p><a class="key" href="coffee/">See the bar</a></div></section>
 <section class="beat" style="--h:170"><div class="say card left"><h2>A tree grows inside</h2><p>A pink tabebuia under glass, with three tables around it.</p><a class="key" href="garden/">Sit in the garden</a></div></section>
 <section class="beat" style="--h:190"><div class="say card right"><h2>After six, records</h2><p>Lamps down, neon on. Pick something from the shelf.</p><a class="key" href="nights/">Stay for the night</a></div></section>
 <section class="beat" style="--h:110"><div class="say card"><h2>Save me a seat</h2><p>Tap a table in the room, sit down and see the view from it.</p><a class="key" href="book/">Pick a table</a></div></section>` },

@@ -66,3 +66,4 @@ dialog{border:0;padding:24px;color:#fff;background:var(--ink)}dialog::backdrop{b
 @media (max-width:699px){.beat .card{padding:20px}.parts li:nth-child(1){bottom:26%}}
 @media (max-height:560px){h1,h2{font-size:30px}.say{gap:8px}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+.beat .say.low{bottom:calc(74px + env(safe-area-inset-bottom));max-width:none;right:var(--g)}

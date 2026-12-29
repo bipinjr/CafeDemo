@@ -22,7 +22,7 @@ function load() { const f = Math.min(1, done / total); $('#load b').textContent 
 /* 3D starts here, and starts again if the phone takes the graphics memory back */
 async function boot() {
   R = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = NeutralToneMapping; R.transmissionResolutionScale = .5; dpr = Math.min(devicePixelRatio, small() ? 1.6 : 1.75); alive = true; size();
-  total = 20; done = 0; needStage(); await S.ready; const w = needWorld(); await Promise.all([S.food$, w]);
+  total = 18; done = 0; needStage(); await S.ready; const w = needWorld(); await Promise.all([S.food$, w]);
 }
 function needStage() {
   if (S) return S; const s = S = { food: {} };
@@ -99,7 +99,7 @@ const touch = new Map(); let gap = 0;
 const free = () => PLACES[page] && hole > 3;
 canvas.addEventListener('pointerdown', e => { if (!free()) return; touch.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); });
 addEventListener('pointermove', e => { const q = touch.get(e.pointerId); if (!q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; if (touch.size === 2) { const [a, b] = touch.values(), g = Math.hypot(a.x - b.x, a.y - b.y); if (gap) look.tf = clamp(look.tf + (g - gap) * .12, -10, 34); gap = g; return; } const s = .0042 * (1 - look.fov / 60); look.ty += dx * s; look.tp = clamp(look.tp + dy * s, -.9, .9); });
-const end = e => { const q = touch.get(e.pointerId); touch.delete(e.pointerId); gap = 0; if (q && Math.hypot(e.clientX - q.x0, e.clientY - q.y0) < 6) ui.tap?.(e, W); }; addEventListener('pointerup', end); addEventListener('pointercancel', end);
+const end = e => { const q = touch.get(e.pointerId); touch.delete(e.pointerId); gap = 0; if (q && Math.hypot(e.clientX - q.x0, e.clientY - q.y0) < 6) ui.ripple(e); }; addEventListener('pointerup', end); addEventListener('pointercancel', end);
 canvas.addEventListener('wheel', e => { if (free() && e.ctrlKey) { e.preventDefault(); look.tf = clamp(look.tf - e.deltaY * .08, -10, 34); } }, { passive: false });
 addEventListener('keydown', e => { if (!free() || e.target.closest('input,select,button,a,dialog')) return; if (e.key === 'ArrowLeft') look.ty += .25; if (e.key === 'ArrowRight') look.ty -= .25; });
 
