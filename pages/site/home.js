@@ -32,6 +32,6 @@ export function home(p, w, h, t, S, inn) {
 }
 export const night = p => ss(p, 8.35, 8.85);
 export function flight(p, cam, mx, my, t) {
-  const q = (p < 9.3 ? clamp((p - 5.7) / 3.6, 0, 1) * 9 : 9 + ease(clamp((p - 9.3) / .74, 0, 1)) * 3) / 12, small = cam.aspect < .8; EYE.getPoint(q, e3); AIM.getPoint(q, a3); cam.fov = small ? 66 : 44; cam.updateProjectionMatrix();
+  const q = (p < 9.3 ? clamp((p - 5.7) / 3.6, 0, 1) * 9 : 9 + ease(clamp((p - 9.3) / .74, 0, 1)) * 3) / 12, small = cam.aspect < .8; EYE.getPoint(q, e3); AIM.getPoint(q, a3); cam.fov = small ? 60 : 40; cam.updateProjectionMatrix();
   cam.position.copy(e3); cam.position.y += Math.sin(t * .5) * .012 + my * .05; cam.lookAt(a3); cam.rotateY(-mx * .06); 
 }

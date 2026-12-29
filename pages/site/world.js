@@ -9,7 +9,7 @@ void main(){vUv=uv;vec3 t=tint.rgb;
 #ifdef PAINT
 float mx=max(t.r,max(t.g,t.b)),mn=min(t.r,min(t.g,t.b));float s=(mx-mn)/max(mx,.01);if(t.r>=mx-.001&&t.b>t.g+.02)t=mix(t,mx*mix(vec3(1.),uAcc.rgb,min(1.,s/.62)),uAcc.a);
 #endif
-vT=t*t*(t*.305306+.6822)+t*.012522;vN=normal;vW=position;
+t=mix(vec3(dot(t,vec3(.3,.59,.11))),t,.86)*mix(1.,.90,step(.45,t.r-t.g));vT=t*t*(t*.305306+.6822)+t*.012522;vN=normal;vW=position;
 #ifdef LM
 vLm=lm;
 #endif
@@ -22,6 +22,9 @@ precision highp float;
 varying vec2 vUv;varying vec2 vLm;varying vec3 vT;varying vec3 vN;varying vec3 vW;varying vec3 vD;varying vec3 vE;
 uniform sampler2D map,lD,lN,envD,envN,uRefl;uniform float uMix,uDay,uNight,uExp,uRough,uSpec,uMetal,uFlip,uMir;uniform vec2 uRes;uniform vec3 uCam;
 vec3 cube(vec3 c){return c*c*c;}
+float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+uniform float uT;
 vec3 env(vec3 d,float lod){vec2 q=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 e=vec3(0.);if(uMix<1.)e+=cube(textureLod(envD,q,lod).rgb)*uDay*(1.-uMix);if(uMix>0.)e+=cube(textureLod(envN,q,lod).rgb)*uNight*uMix;return e;}
 void main(){
  vec3 a=vT;
@@ -38,6 +41,7 @@ void main(){
  #ifdef VC
  L=mix(vD*uDay,vE*uNight,uMix);
  #endif
+ {float l=dot(L,vec3(.2126,.7152,.0722));L=mix(vec3(l),L,mix(.8,.72,uMix));L*=mix(l/(l+.42)*1.36,l/(l+.10)*1.12,uMix);} // one strong light: corners are allowed to go dark, bounced colour is calmed
  vec3 N=normalize(vN),Vv=normalize(uCam-vW);if(dot(N,Vv)<0.)N=-N;
  #ifdef MAP
  {float g=dot(texture2D(map,vUv).rgb,vec3(.33));vec3 dx=dFdx(vW),dy=dFdy(vW);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);N=normalize(abs(det)*N-sign(det)*(dFdx(g)*r1+dFdy(g)*r2)*BUMP);}
@@ -48,7 +52,7 @@ void main(){
  #endif
  #ifdef SPEC
  vec3 R=reflect(-Vv,N);vec3 bmin=vec3(-1.,0.,-10.),bmax=vec3(13.,6.,3.);vec3 t1=(bmax-vW)/R,t2=(bmin-vW)/R;vec3 tm=max(t1,t2);float tt=min(min(tm.x,tm.y),tm.z);vec3 hit=vW+R*max(tt,.05)-vec3(5.2,1.6,-4.4);
- float nv=clamp(dot(N,Vv),0.,1.);float f=uMetal>.5?.8:(.04+.96*pow(1.-nv,5.)*(1.-uRough*.7));vec3 e=env(normalize(hit),uRough*8.);
+ float nv=clamp(dot(N,Vv),0.,1.);float sm=.55+.75*vn(vW.xz*1.7+vW.y*2.3)*(.7+.6*vn(vW.xz*7.+vW.y*9.));float f=uMetal>.5?.8:(.04+.96*pow(1.-nv,5.)*(1.-uRough*.7));vec3 e=env(normalize(hit),uRough*8.);
  #ifdef MIRROR
  if(uMir>0.&&uFlip>0.){vec2 s=gl_FragCoord.xy/uRes+(N.xz)*.02;float rl=1.5+uRough*4.;e=mix(e,textureLod(uRefl,s,rl).rgb,uMir);f=.06+.75*pow(1.-nv,4.);}
  #endif
@@ -56,14 +60,16 @@ void main(){
  #ifdef MIRROR
  occ=mix(occ,1.,uMir);
  #endif
- col=col*(uMetal>.5?.32:1.)+e*f*occ*(uMetal>.5?a*1.5:vec3(uSpec));
+ col=col*(uMetal>.5?.32:1.)+e*f*occ*sm*(uMetal>.5?a*1.5:vec3(uSpec));
  #endif
 #endif
  if(uFlip<0.){gl_FragColor=vec4(min(col,vec3(8.)),1.);return;}
  gl_FragColor=vec4(col*uExp,1.);
  #include <tonemapping_fragment>
- float l=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));gl_FragColor.rgb=clamp(mix(vec3(l),gl_FragColor.rgb,1.16),0.,1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*gl_FragColor.rgb*(3.-2.*gl_FragColor.rgb),.30);
+ float l=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));gl_FragColor.rgb=clamp(mix(vec3(l),gl_FragColor.rgb,.98),0.,1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*gl_FragColor.rgb*(3.-2.*gl_FragColor.rgb),.42);
+ vec2 vg=gl_FragCoord.xy/uRes-.5;gl_FragColor.rgb*=1.-.42*dot(vg,vg);
  #include <colorspace_fragment>
+ gl_FragColor.rgb+=(hh(floor(gl_FragCoord.xy)+fract(uT*7.)*91.)-.5)*.028;
 }`;
 const SP = { cement: [.18, 1], tile: [.14, 1.1], terrazzo: [.24, 1], ash: [.44, .8], gloss: [.14, 1.1], steel: [.24, 1, 1], mboard: [.4, .8], plain: [.6, .5] };
 const BUMP = { cement: '.0', conc: '.012', paver: '.02', tile: '.004', ash: '.004', terrazzo: '.0', fabric: '.012', mboard: '.0' };
@@ -111,7 +117,9 @@ void main(){vec3 N=normalize(n),v=normalize(uCam-w);if(dot(N,v)<0.)N=-N;vec3 d=r
   let petals, halo;
   function extras() {
     const sky = new Mesh(new SphereGeometry(70, 24, 16), new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: U, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}', fragmentShader: `varying vec3 p;uniform float uMix,uT;float h(vec2 q){return fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);}
-void main(){vec3 n=normalize(p);float y=n.y;vec3 d=mix(vec3(.90,.91,.90),vec3(.47,.68,.90),smoothstep(-.05,.75,y));vec3 g=mix(vec3(.115,.09,.19),vec3(.012,.016,.05),smoothstep(-.10,.55,y));g+=vec3(.20,.05,.14)*exp(-abs(y+.02)*9.);vec2 c=vec2(atan(n.x,n.z)*46.,y*90.);vec2 i=floor(c);float s=h(i);vec2 f=fract(c)-.5;g+=step(.985,s)*smoothstep(.12,.0,length(f))*smoothstep(.05,.3,y)*(.55+.45*sin(uT*1.4+s*400.));gl_FragColor=vec4(mix(d,g,uMix),1.);
+void main(){vec3 n=normalize(p);float y=n.y;vec3 d=mix(vec3(.93,.93,.91),vec3(.58,.74,.90),smoothstep(.02,.8,y));
+float a=atan(n.x,-n.z);vec3 city=d;for(int k=0;k<3;k++){float f=float(k),w=9.+f*5.;float c0=floor(a*w),fx=fract(a*w);float t0=.05+.17*h(vec2(c0,f*7.))*(1.-f*.22)+(f==0.?.05:0.);float t1=.05+.17*h(vec2(c0+1.,f*7.))*(1.-f*.22)+(f==0.?.05:0.);float ht=mix(t0,t1,smoothstep(.86,1.,fx));vec3 b=mix(vec3(.80,.81,.82),vec3(.62,.63,.63),f*.4)*(.9+.2*h(vec2(c0,f)));b*=.95+.05*smoothstep(-.3,.3,sin(y*190.));d=mix(d,b,smoothstep(.014,-.014,y-ht)*.8);}
+float tr=.045+.03*sin(a*7.)+.022*sin(a*17.+1.)+.012*sin(a*41.);d=mix(d,vec3(.40,.47,.33),smoothstep(.016,-.016,y-tr)*.9);vec3 g=mix(vec3(.115,.09,.19),vec3(.012,.016,.05),smoothstep(-.10,.55,y));g+=vec3(.20,.05,.14)*exp(-abs(y+.02)*9.);vec2 c=vec2(atan(n.x,n.z)*46.,y*90.);vec2 i=floor(c);float s=h(i);vec2 f=fract(c)-.5;g+=step(.985,s)*smoothstep(.12,.0,length(f))*smoothstep(.05,.3,y)*(.55+.45*sin(uT*1.4+s*400.));float wn=h(floor(vec2(a*70.,y*110.)));vec2 wf=fract(vec2(a*70.,y*110.))-.5;g+=step(.80,wn)*step(y,.06+.13*h(vec2(floor(a*9.),3.)))*smoothstep(.5,.1,length(wf))*mix(vec3(1.,.72,.40),vec3(.75,.85,1.),step(.95,wn))*.5;gl_FragColor=vec4(mix(d*d,g,uMix),1.);
 #include <colorspace_fragment>
 }` })); sky.renderOrder = -5; sky.frustumCulled = false; root.userData.sky = sky; scene.add(sky);
     // light spilling round the neon and the globes after dark
@@ -127,7 +135,7 @@ void main(){vec3 n=normalize(p);float y=n.y;vec3 d=mix(vec3(.90,.91,.90),vec3(.4
   function size(w, h, dpr) { W = w; Hh = h; cam.aspect = w / h; cam.updateProjectionMatrix(); U.uRes.value.set(w * dpr, h * dpr); if (!small) { refl?.dispose(); refl = new WebGLRenderTarget(Math.max(2, w * dpr >> 1), Math.max(2, h * dpr >> 1), { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, samples: 0 }); U.uRefl.value = refl.texture; } }
   function draw(t) {
     if (!H) return; U.uT.value = t; const k = Hh * renderer.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360)); for (const p of [halo, petals]) p.material.uniforms.uPx.value = k; U.uCam.value.copy(cam.position); cam.updateMatrixWorld();
-    U.uExp.value = lerp(.74, 1.75, U.uMix.value);
+    U.uExp.value = lerp(1.0, 1.9, U.uMix.value);
     const inside = cam.position.y < 9;
     if (refl && U.uMir.value > 0 && inside) { const m0 = U.uMir.value; U.uMir.value = 0; U.uFlip.value = -1; root.scale.y = -1; root.updateMatrixWorld(true); for (const f of floors) f.visible = false; halo.visible = petals.visible = false; root.userData.sky.visible = false; renderer.setRenderTarget(refl); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null); root.scale.y = 1; root.updateMatrixWorld(true); for (const f of floors) f.visible = true; halo.visible = petals.visible = root.userData.sky.visible = true; U.uFlip.value = 1; U.uMir.value = m0; }
     renderer.render(scene, cam);
