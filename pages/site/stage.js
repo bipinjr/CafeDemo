@@ -51,7 +51,7 @@ export function dishMat(name, m, env) {
   x.customProgramCacheKey = () => 'd' + b + f; return x;
 }
 // clear glass is only its reflections, added over whatever is behind
-export const glassMat = env => new MeshPhysicalMaterial({ color: 0, envMap: env, envMapIntensity: .85, roughness: .015, ior: 1.5, specularIntensity: .5, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
+export const glassMat = env => new MeshPhysicalMaterial({ color: 0, envMap: env, envMapIntensity: .85, roughness: .015, ior: 1.5, specularIntensity: .24, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
 
 export function makeStage(renderer, type, { small }) {
   const env = studio(renderer), scene = new Scene(), cam = new PerspectiveCamera(26, 1, .1, 60); cam.position.z = 11; scene.environment = env; scene.environmentIntensity = .9;
@@ -86,7 +86,7 @@ vec3 c=mix(uA,uB,clamp(band+thin,0.,1.)*uK);c*=1.+.05*(1.-smoothstep(0.,1.6,leng
   for (let i = 0; i < prof - 1; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; gi.push(a, b, a + 1, a + 1, b, b + 1); }
   const gg = new BufferGeometry(); gg.setAttribute('position', new BufferAttribute(gp, 3)); gg.setAttribute('normal', new BufferAttribute(gn, 3)); gg.setIndex(gi);
   const glass = new Mesh(gg, glassMat(env)); glass.renderOrder = 5; glass.frustumCulled = false;
-  const rimMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: CustomBlending, uniforms: { uO: { value: 1 }, uB: { value: C('#fff') }, uB0: { value: 0 } }, vertexShader: 'varying vec3 n,v;varying float y;void main(){y=position.y;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n,v;varying float y;uniform float uO,uB0;uniform vec3 uB;void main(){float d=abs(dot(normalize(n),normalize(v)));float f=pow(1.-d,2.4);float base=smoothstep(.17,.02,y-uB0)*(.25+.35*sin(d*9.+y*40.)*.5+.2);gl_FragColor=vec4(uB*.16,min(.82,f*.78+base*.55)*uO);\n#include <colorspace_fragment>\n}' });
+  const rimMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: CustomBlending, uniforms: { uO: { value: 1 }, uB: { value: C('#fff') }, uB0: { value: 0 } }, vertexShader: 'varying vec3 n,v;varying float y;void main(){y=position.y;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n,v;varying float y;uniform float uO,uB0;uniform vec3 uB;void main(){float d=abs(dot(normalize(n),normalize(v)));float f=pow(1.-d,2.4);float base=smoothstep(.17,.02,y-uB0)*(.25+.35*sin(d*9.+y*40.)*.5+.2);float ring=pow(max(0.,sin(d*14.+y*55.)),6.)*smoothstep(.17,.02,y-uB0);gl_FragColor=vec4(mix(uB*.14,uB*1.5+.25,ring*.8),min(.85,f*.74+base*.62+ring*.25)*uO);\n#include <colorspace_fragment>\n}' });
   const rim = new Mesh(gg, rimMat); rim.renderOrder = 4; rim.frustumCulled = false; spin.add(rim, glass);
   const shade = new Mesh(gg, new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shade.castShadow = true; shade.frustumCulled = false; spin.add(shade); // only there to throw the drink's shadow on the letters
   const G = { r0: 0, r1: 0, h: 0 };
@@ -115,18 +115,23 @@ vec3 body(vec2 q){float a=q.x*6.2831853,t=q.y;
         .replace('#include <begin_vertex>', 'vec3 transformed=p0;vH=mix(uAB.x,uAB.y,smoothstep(.10,.90,uv.y));vO=vec3(cos(uv.x*6.2831853),vH*3.,sin(uv.x*6.2831853));');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 c0,c1,c2,c3,uSt,uOwn;uniform float uApart,uSw,uT;varying float vH;varying vec3 vO;${NOISE}`)
-        .replace('#include <color_fragment>', `vec3 q=vO*vec3(1.5,.55,1.5)+vec3(0.,uSw,0.);float w=fb(q+1.4*vec3(fb(q*1.3+uSw*.3)))-.5;float w2=fb(q*vec3(2.6,1.1,2.6)+5.)-.5;float y=vH+w*.42+w2*.10;
-vec3 cc=mix(c0,c1,smoothstep(uSt.x-.10,uSt.x+.08,y));cc=mix(cc,c2,smoothstep(uSt.y-.13,uSt.y+.12,y));cc=mix(cc,c3,smoothstep(uSt.z-.18,uSt.z+.10,y));
-diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`).replace('#include <emissivemap_fragment>','float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(.42-.22*fr);'); };
+        .replace('#include <color_fragment>', `vec3 q=vO*vec3(1.5,.55,1.5)+vec3(0.,uSw,0.);vec3 q1=q+1.9*vec3(fb(q*1.2+uSw*.3),fb(q*1.2+4.7)*.6,fb(q*1.2+9.1))-.95;float w=fb(q1*1.5)-.5;float w2=fb(q1*vec3(3.4,1.6,3.4)+5.)-.5;float mid=smoothstep(.05,.30,vH)*smoothstep(1.02,.72,vH);float y=vH+(w*.95+w2*.42)*mid+w*.12;
+vec3 cc=mix(c0,c1,smoothstep(uSt.x-.07,uSt.x+.05,y));cc=mix(cc,c2,smoothstep(uSt.y-.06,uSt.y+.07,y));cc=mix(cc,c3,smoothstep(uSt.z-.13,uSt.z+.10,y));
+// ice pressed against the inside of the glass: tilted blocks, pale in the middle, dark at the edge
+float gA=atan(vO.z,vO.x),wh=1.-smoothstep(.05,.5,uApart);vec2 g=vec2(gA*1.115,vH*3.9);g.x+=floor(g.y)*.43;vec2 id=floor(g),gf=fract(g)-.5;id.x=mod(id.x,7.);float rn=h3(vec3(id,3.)),an=(rn-.5)*1.5;gf=mat2(cos(an),-sin(an),sin(an),cos(an))*(gf+vec2(rn-.5,h3(vec3(id,8.))-.5)*.22);vec2 bx=abs(gf)-(.20+.09*h3(vec3(id,5.)));float dI=length(max(bx,0.))+min(max(bx.x,bx.y),0.)-.07+.03*w2;
+float on=step(.30,rn)*smoothstep(.36,.52,vH)*wh;float inI=smoothstep(.02,-.05,dI)*on,edI=smoothstep(.05,.0,abs(dI+.01))*on;cc=mix(cc,cc*.62+c1*.30,inI*(.55+.5*w));cc=mix(cc,cc*.52,edI*.55);
+// thin crema and bubbles where the drink meets the air
+float top=smoothstep(.835,.858,vH)*wh;float bub=smoothstep(.62,.80,vn(vO*vec3(26.,9.,26.)));cc=mix(cc,mix(c2,c1,.45+.4*bub),top*.75);
+diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`).replace('#include <emissivemap_fragment>','float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(.40-.34*fr);diffuseColor.rgb*=1.-.55*pow(fr,1.6)*(1.-smoothstep(.1,.6,uApart));'); };
     m.customProgramCacheKey = () => 'liquid'; const o = new Mesh(lg, m); o.frustumCulled = false; spin.add(o); u.o = o; return u;
   };
   const milk = { value: C('#fff') }, brew = { value: C('#000') }, sz1 = { value: .46 }, sz2 = { value: .5 };
   const D1 = drop(0, .50, milk, new Vector3(-.62, -.52, .1), sz1), D2 = drop(.49, .86, brew, new Vector3(.55, .42, .15), sz2);
 
   /* ice */
-  const iceMat = new MeshPhysicalMaterial({ envMap: env, envMapIntensity: 1.2, roughness: .10, transmission: 1, thickness: .22, ior: 1.31, color: '#ffffff', attenuationDistance: 1.2, attenuationColor: '#e9f4f6', clearcoat: 1, clearcoatRoughness: .05 });
+  const iceMat = new MeshPhysicalMaterial({ envMap: env, envMapIntensity: 1.2, roughness: .10, transmission: .82, thickness: .30, ior: 1.31, color: '#eef3f4', attenuationDistance: 1.2, attenuationColor: '#e9f4f6', clearcoat: 1, clearcoatRoughness: .05 });
   const ig = new RoundedBoxGeometry(.27, .27, .27, small ? 3 : 5, .05); { const p = ig.attributes.position, v = new Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + .05 * Math.sin(v.x * 19 + v.y * 7) + .05 * Math.sin(v.y * 17 + v.z * 13); p.setXYZ(i, v.x * k, v.y * k, v.z * k); } ig.computeVertexNormals(); }
-  const ice = Array.from({ length: 6 }, (_, i) => { const m = new Mesh(ig, iceMat), a = i * 2.4; m.userData = { a, in: [i ? .15 * Math.cos(a) : 0, i % 3 * .035, i ? .15 * Math.sin(a) : 0], out: [1.05 * Math.cos(a + .5) + .05, .95 * Math.sin(a * 1.7 + 1.1), .55 * Math.sin(a) + .25], e: new Euler(i * 1.3, i * 2.1, i * .7) }; spin.add(m); return m; });
+  const ice = Array.from({ length: 7 }, (_, i) => { const m = new Mesh(ig, iceMat), a = i * 2.4; m.userData = { a, in: [i ? .205 * Math.cos(a) : 0, (i * .37 % 1) * .13 - .05, i ? .205 * Math.sin(a) : 0], out: [1.05 * Math.cos(a + .5) + .05, .95 * Math.sin(a * 1.7 + 1.1), .55 * Math.sin(a) + .25], e: new Euler(i * 1.3, i * 2.1, i * .7) }; spin.add(m); return m; });
 
   /* cold water on the outside of the glass */
   const N = small ? 150 : 340, dew = new InstancedMesh(new SphereGeometry(1, 10, 6), new MeshPhysicalMaterial({ color: '#ffffff', envMap: env, envMapIntensity: 1.6, roughness: 0, metalness: 0, transparent: true, opacity: .42, depthWrite: false }), N), seeds = Array.from({ length: N }, () => [Math.random() * 6.283, .04 + Math.random() * .84, .003 + .012 * Math.random() ** 4]); dew.renderOrder = 6; dew.frustumCulled = false; spin.add(dew);
@@ -154,7 +159,7 @@ diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`).replace('#include <em
     const a = DRINKS[k.from], b = DRINKS[k.to], m = k.mix; blow(lerp(a.r0, b.r0, m), lerp(a.r1, b.r1, m), lerp(a.h, b.h, m));
     LU.uR0.value = G.r0; LU.uR1.value = G.r1; LU.uH.value = G.h; LU.uApart.value = k.apart; LU.uT.value = t; LU.uSw.value = k.turn * .15 + t * .02;
     for (let i = 0; i < 4; i++) LU['c' + i].value.set(a.c[i]).lerp(col.set(b.c[i]), m); LU.uSt.value.set(...a.s.map((s, i) => lerp(s, b.s[i], m))); milk.value.set(a.a).lerp(col.set(b.a), m); brew.value.set(a.b).lerp(col.set(b.b), m); iceMat.attenuationColor.set(a.ice).lerp(col.set(b.ice), m);
-    rig.visible = k.drink > .002; rig.position.set(k.x, k.y + Math.sin(t * .8) * .03, k.z); rig.scale.setScalar(k.size * k.drink); rig.rotation.set(k.tiltX, 0, k.tiltZ); spin.rotation.y = k.turn;
+    rig.visible = k.drink > .002; rig.position.set(k.x, k.y + Math.sin(t * .8) * .03, k.z); rig.scale.setScalar(k.size * k.drink); rig.rotation.set(k.tiltX + .20 * (1 - k.apart), 0, k.tiltZ); spin.rotation.y = k.turn;
     const ap = k.apart, sm = smoothstep(ap, 0, 1); glass.position.y = rim.position.y = dew.position.y = 0; const g0 = (1 - smoothstep(ap, 0, .45)) * k.solid; LU.uFill.value = k.fill; D1.o.visible = k.fill > .01; D2.o.visible = k.fill > .5; wire.visible = k.solid < .99; wire.material.opacity = (1 - k.solid) * .75; for (const q of ice) q.visible = k.solid > .02; glass.scale.setScalar(1 + ap * .35); rim.scale.copy(glass.scale); shade.visible = g0 > .5 && k.word > .001; sun.castShadow = k.word > .001; dew.scale.copy(glass.scale); glass.material.envMapIntensity = .85 * g0; glass.visible = rim.visible = dew.visible = g0 > .01; rimMat.uniforms.uO.value = g0; rimMat.uniforms.uB.value.copy(k.bgA); rimMat.uniforms.uB0.value = -G.h / 2; dew.material.opacity = .42 * g0;
     for (const q of ice) { const u = q.userData, top = G.h * .5 - .18; q.position.set(lerp(u.in[0], u.out[0], sm), lerp(top + u.in[1], u.out[1], sm) + Math.sin(t * .9 + u.a) * .05 * sm, lerp(u.in[2], u.out[2], sm)); q.rotation.set(u.e.x + sm * (1.2 + t * .18), u.e.y + sm * (.8 + t * .22), u.e.z); q.scale.setScalar(lerp(G.r1 / .42 * .98, 1.12, sm) * k.solid); }
     const st = k.straw, so = k.slice; straw.visible = st > .01; straw.position.set(.10 + ap * .25, G.h * -.5 + 1.10 + ap * 1.3 + (1 - st) * 2.4, .02); straw.rotation.set(.05, 0, -.13); slice.visible = so > .01; slice.position.set(G.r1 * .92, G.h * .5 + .10 + ap * .7 + (1 - so) * 1.8, .02); slice.rotation.set(0, .35 + (1 - so) * 3, -.25); slice.scale.setScalar(Math.max(.001, so));
