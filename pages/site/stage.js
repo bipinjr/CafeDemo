@@ -1,5 +1,5 @@
 // The dish stage: big 3D lettering, and one drink that turns, comes apart and becomes the next thing on the menu.
-import { Scene, PerspectiveCamera, Mesh, Group, InstancedMesh, BufferGeometry, BufferAttribute, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial, MeshBasicMaterial, Color, Vector2, Vector3, Matrix4, Quaternion, Euler, Object3D, PlaneGeometry, SphereGeometry, BoxGeometry, CylinderGeometry, LatheGeometry, TorusGeometry, ExtrudeGeometry, AdditiveBlending, CustomBlending, DoubleSide, BackSide, PMREMGenerator, DirectionalLight, MathUtils } from 'three';
+import { Scene, PerspectiveCamera, Mesh, LineSegments, LineBasicMaterial, Group, InstancedMesh, BufferGeometry, BufferAttribute, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial, MeshBasicMaterial, Color, Vector2, Vector3, Matrix4, Quaternion, Euler, Object3D, PlaneGeometry, SphereGeometry, BoxGeometry, CylinderGeometry, LatheGeometry, TorusGeometry, ExtrudeGeometry, AdditiveBlending, CustomBlending, DoubleSide, BackSide, PMREMGenerator, DirectionalLight, MathUtils } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 const { lerp, clamp, smoothstep } = MathUtils, C = h => new Color(h);
@@ -20,7 +20,7 @@ float fb(vec3 p){return vn(p)*.55+vn(p*2.1+3.)*.28+vn(p*4.3+7.)*.17;}`;
 export function studio(renderer) {
   const s = new Scene(), box = (x, y, z, w, h, d, c, k) => { const m = new Mesh(new BoxGeometry(w, h, d), new MeshBasicMaterial({ color: new Color(c).multiplyScalar(k), side: DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new Mesh(new SphereGeometry(20, 32, 16), new ShaderMaterial({ side: BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){gl_FragColor=vec4(mix(vec3(.42,.40,.40),vec3(.95,.97,1.),smoothstep(-.6,.8,p.y))*.75,1.);}' })));
-  box(-7, 3.5, 4, 4, 8, .1, '#fff6ea', 13); box(7.5, 2, 3, 1.1, 8, .1, '#eef5ff', 15); box(0, 9, 0, 7, 4, .1, '#ffffff', 7); box(3, 1, -8, 6, 6, .1, '#ffffff', 3); box(-6, -1, -6, 2, 6, .1, '#fff0e0', 6); box(0, -8, 1, 8, 8, .1, '#6a6460', .6);
+  box(-7, 3.5, 4, 4, 8, .1, '#fff6ea', 7); box(7.5, 2, 3, 1.1, 8, .1, '#eef5ff', 9); box(0, 9, 0, 7, 4, .1, '#ffffff', 7); box(3, 1, -8, 6, 6, .1, '#ffffff', 3); box(-6, -1, -6, 2, 6, .1, '#fff0e0', 6); box(0, -8, 1, 8, 8, .1, '#6a6460', .6);
   const g = new PMREMGenerator(renderer), t = g.fromScene(s, .012).texture; g.dispose(); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
 }
 
@@ -46,12 +46,12 @@ export function dishMat(name, m, env) {
   x.onBeforeCompile = s => { s.uniforms.uAO = uAO;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying float vAo;varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo=ao;vO=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vAo;varying vec3 vO;uniform float uAO;${NOISE}`)
-      .replace('#include <normal_fragment_maps>', b ? `#include <normal_fragment_maps>\n{vec3 q=vO*${f.toFixed(1)};float n0=fb(q)*${(b * 1).toFixed(4)};vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(dFdx(n0)*r1+dFdy(n0)*r2);normal=normalize(abs(det)*normal-gr*8.);}` : '#include <normal_fragment_maps>')
+      .replace('#include <normal_fragment_maps>', b ? `#include <normal_fragment_maps>\n{vec3 q=vO*${f.toFixed(1)};float n0=fb(q)*${(b * 1).toFixed(4)};vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(dFdx(n0)*r1+dFdy(n0)*r2);normal=normalize(abs(det)*normal-gr*2.2);}` : '#include <normal_fragment_maps>')
       .replace('#include <opaque_fragment>', 'float aoK=mix(1.,.18+.82*vAo*vAo,uAO);outgoingLight*=mix(vec3(aoK),vec3(1.),vec3(.18,.06,.02)*(1.-aoK));\n#include <opaque_fragment>'); };
   x.customProgramCacheKey = () => 'd' + b + f; return x;
 }
 // clear glass is only its reflections, added over whatever is behind
-export const glassMat = env => new MeshPhysicalMaterial({ color: 0, envMap: env, envMapIntensity: 1.15, roughness: .02, ior: 1.52, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
+export const glassMat = env => new MeshPhysicalMaterial({ color: 0, envMap: env, envMapIntensity: .75, roughness: .02, ior: 1.52, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
 
 export function makeStage(renderer, type, { small }) {
   const env = studio(renderer), scene = new Scene(), cam = new PerspectiveCamera(26, 1, .1, 60); cam.position.z = 11; scene.environment = env; scene.environmentIntensity = .9;
@@ -95,17 +95,17 @@ vec3 c=mix(uA,uB,clamp(band+thin,0.,1.)*uK);c*=1.+.05*(1.-smoothstep(0.,1.6,leng
   }
 
   /* the liquid: two bodies that fill the glass together, or float free as two drops */
-  const LU = { uR0: { value: .3 }, uR1: { value: .4 }, uH: { value: 1.5 }, uApart: { value: 0 }, uT: { value: 0 }, c0: { value: C('#fff') }, c1: { value: C('#fff') }, c2: { value: C('#fff') }, c3: { value: C('#fff') }, uSt: { value: new Vector3(.3, .5, .8) }, uSw: { value: 0 } };
+  const LU = { uR0: { value: .3 }, uR1: { value: .4 }, uH: { value: 1.5 }, uApart: { value: 0 }, uT: { value: 0 }, c0: { value: C('#fff') }, c1: { value: C('#fff') }, c2: { value: C('#fff') }, c3: { value: C('#fff') }, uSt: { value: new Vector3(.3, .5, .8) }, uSw: { value: 0 }, uFill: { value: 1 } };
   const seg = small ? 56 : 88, lg = new PlaneGeometry(1, 1, seg, seg);
   const drop = (a, b, own, off, size) => {
     const u = { ...LU, uAB: { value: new Vector2(a, b) }, uOwn: own, uOff: { value: off }, uSize: size };
-    const m = new MeshPhysicalMaterial({ envMap: env, envMapIntensity: .85, roughness: .16, clearcoat: 1, clearcoatRoughness: .04, side: DoubleSide });
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+    const m = new MeshPhysicalMaterial({ envMap: env, envMapIntensity: .8, roughness: .3, specularIntensity: .25, clearcoat: .35, clearcoatRoughness: .06 });
+    m.onBeforeCompile = s => { { const { o, ...v } = u; Object.assign(s.uniforms, v); }
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-uniform float uR0,uR1,uH,uApart,uT,uSize;uniform vec2 uAB;uniform vec3 uOff;varying float vH;varying vec3 vO;${NOISE}
+uniform float uR0,uR1,uH,uApart,uT,uSize,uFill;uniform vec2 uAB;uniform vec3 uOff;varying float vH;varying vec3 vO;${NOISE}
 vec3 body(vec2 q){float a=q.x*6.2831853,t=q.y;
  float k=smoothstep(.0,.16,t)*smoothstep(0.,.16,1.-t);float y=mix(uAB.x,uAB.y,smoothstep(.10,.90,t));float r=(mix(uR0,uR1,y)-.026)*sin(min(1.,min(t,1.-t)/.14)*1.5707963);
- vec3 A=vec3(r*cos(a),y*uH-uH*.5+.07*(1.-y),r*sin(a));
+ y=min(y,uFill);r=min(r,mix(uR0,uR1,y)-.026);vec3 A=vec3(r*cos(a),y*uH-uH*.5+.07*(1.-y),r*sin(a));
  float f=t*3.1415927;vec3 n=vec3(sin(f)*cos(a),-cos(f),sin(f)*sin(a));float w=vn(n*1.7+vec3(0.,uT*.55,uSize*9.))*.5+vn(n*3.2+uT*.4)*.18;
  vec3 B=uOff+n*uSize*(.78+w*.62);
  float e=clamp(uApart*1.25-.25*t,0.,1.);e=e*e*(3.-2.*e);vec3 p=mix(A,B,e);float tw=sin(e*3.1415927)*1.6*(t-.5);return vec3(p.x*cos(tw)-p.z*sin(tw),p.y,p.x*sin(tw)+p.z*cos(tw));}`)
@@ -115,8 +115,8 @@ vec3 body(vec2 q){float a=q.x*6.2831853,t=q.y;
 uniform vec3 c0,c1,c2,c3,uSt,uOwn;uniform float uApart,uSw,uT;varying float vH;varying vec3 vO;${NOISE}`)
         .replace('#include <color_fragment>', `vec3 q=vO*vec3(1.5,.55,1.5)+vec3(0.,uSw,0.);float w=fb(q+1.4*vec3(fb(q*1.3+uSw*.3)))-.5;float w2=fb(q*vec3(2.6,1.1,2.6)+5.)-.5;float y=vH+w*.42+w2*.10;
 vec3 cc=mix(c0,c1,smoothstep(uSt.x-.10,uSt.x+.08,y));cc=mix(cc,c2,smoothstep(uSt.y-.13,uSt.y+.12,y));cc=mix(cc,c3,smoothstep(uSt.z-.18,uSt.z+.10,y));
-diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`); };
-    m.customProgramCacheKey = () => 'liquid'; const o = new Mesh(lg, m); o.frustumCulled = false; spin.add(o); return u;
+diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`).replace('#include <emissivemap_fragment>','float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(.62-.34*fr);'); };
+    m.customProgramCacheKey = () => 'liquid'; const o = new Mesh(lg, m); o.frustumCulled = false; spin.add(o); u.o = o; return u;
   };
   const milk = { value: C('#fff') }, brew = { value: C('#000') }, sz1 = { value: .46 }, sz2 = { value: .5 };
   const D1 = drop(0, .50, milk, new Vector3(-.62, -.52, .1), sz1), D2 = drop(.49, .86, brew, new Vector3(.55, .42, .15), sz2);
@@ -130,6 +130,10 @@ diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`); };
   const N = small ? 150 : 340, dew = new InstancedMesh(new SphereGeometry(1, 10, 6), new MeshPhysicalMaterial({ color: '#ffffff', envMap: env, envMapIntensity: 1.6, roughness: 0, metalness: 0, transparent: true, opacity: .42, depthWrite: false }), N), seeds = Array.from({ length: N }, () => [Math.random() * 6.283, .04 + Math.random() * .84, .003 + .012 * Math.random() ** 4]); dew.renderOrder = 6; dew.frustumCulled = false; spin.add(dew);
   const M4 = new Matrix4(), QQ = new Quaternion(), V1 = new Vector3(), V2 = new Vector3(), UP = new Vector3(0, 0, 1);
   function wet() { seeds.forEach(([a, t, s], i) => { const r = lerp(G.r0, G.r1, t) + s * .15; V1.set(Math.cos(a) * r, t * G.h - G.h / 2, Math.sin(a) * r); QQ.setFromUnitVectors(UP, V2.set(Math.cos(a), 0, Math.sin(a))); dew.setMatrixAt(i, M4.compose(V1, QQ, V2.set(s, s * 1.25, s * .6))); }); dew.instanceMatrix.needsUpdate = true; }
+
+  /* the same glass drawn as lines, for loading */
+  const wp = []; { const R = t => lerp(DRINKS.latte.r0, DRINKS.latte.r1, t), H = DRINKS.latte.h, pt = (a, t) => [Math.cos(a) * R(t), t * H - H / 2, Math.sin(a) * R(t)], n = 28; for (let i = 0; i <= 14; i++) for (let j = 0; j < n; j++) { const a = j / n * 6.28319, b = (j + 1) / n * 6.28319; wp.push(...pt(a, i / 14), ...pt(b, i / 14)); if (i < 14) wp.push(...pt(a, i / 14), ...pt(a, (i + 1) / 14)); } }
+  const wg = new BufferGeometry(); wg.setAttribute('position', new BufferAttribute(new Float32Array(wp), 3)); const wire = new LineSegments(wg, new LineBasicMaterial({ color: '#ff86b3', transparent: true, depthWrite: false })); wire.renderOrder = 7; spin.add(wire);
 
   /* what sits in the glass: a straw, or a slice of orange */
   const straw = new Mesh(new CylinderGeometry(.034, .034, 2.05, 24, 1, true), new MeshPhysicalMaterial({ color: '#1b1c20', envMap: env, roughness: .25, clearcoat: 1, side: DoubleSide })); spin.add(straw);
@@ -149,11 +153,12 @@ diffuseColor.rgb=mix(cc,uOwn,smoothstep(.15,.9,uApart));`); };
     LU.uR0.value = G.r0; LU.uR1.value = G.r1; LU.uH.value = G.h; LU.uApart.value = k.apart; LU.uT.value = t; LU.uSw.value = k.turn * .15 + t * .02;
     for (let i = 0; i < 4; i++) LU['c' + i].value.set(a.c[i]).lerp(col.set(b.c[i]), m); LU.uSt.value.set(...a.s.map((s, i) => lerp(s, b.s[i], m))); milk.value.set(a.a).lerp(col.set(b.a), m); brew.value.set(a.b).lerp(col.set(b.b), m); iceMat.attenuationColor.set(a.ice).lerp(col.set(b.ice), m);
     rig.visible = k.drink > .002; rig.position.set(k.x, k.y + Math.sin(t * .8) * .03, k.z); rig.scale.setScalar(k.size * k.drink); rig.rotation.set(k.tiltX, 0, k.tiltZ); spin.rotation.y = k.turn;
-    const ap = k.apart, sm = smoothstep(ap, 0, 1); glass.position.y = rim.position.y = dew.position.y = 0; const g0 = 1 - smoothstep(ap, 0, .45); glass.scale.setScalar(1 + ap * .35); rim.scale.copy(glass.scale); dew.scale.copy(glass.scale); glass.material.envMapIntensity = 1.15 * g0; glass.visible = rim.visible = dew.visible = g0 > .01; rimMat.uniforms.uO.value = g0; dew.material.opacity = .42 * g0;
-    for (const q of ice) { const u = q.userData, top = G.h * .5 - .18; q.position.set(lerp(u.in[0], u.out[0], sm), lerp(top + u.in[1], u.out[1], sm) + Math.sin(t * .9 + u.a) * .05 * sm, lerp(u.in[2], u.out[2], sm)); q.rotation.set(u.e.x + sm * (1.2 + t * .18), u.e.y + sm * (.8 + t * .22), u.e.z); q.scale.setScalar(lerp(G.r1 / .42 * .98, 1.12, sm)); }
+    const ap = k.apart, sm = smoothstep(ap, 0, 1); glass.position.y = rim.position.y = dew.position.y = 0; const g0 = (1 - smoothstep(ap, 0, .45)) * k.solid; LU.uFill.value = k.fill; D1.o.visible = k.fill > .01; D2.o.visible = k.fill > .5; wire.visible = k.solid < .99; wire.material.opacity = (1 - k.solid) * .75; for (const q of ice) q.visible = k.solid > .02; glass.scale.setScalar(1 + ap * .35); rim.scale.copy(glass.scale); dew.scale.copy(glass.scale); glass.material.envMapIntensity = (.75) * g0; glass.visible = rim.visible = dew.visible = g0 > .01; rimMat.uniforms.uO.value = g0; dew.material.opacity = .42 * g0;
+    for (const q of ice) { const u = q.userData, top = G.h * .5 - .18; q.position.set(lerp(u.in[0], u.out[0], sm), lerp(top + u.in[1], u.out[1], sm) + Math.sin(t * .9 + u.a) * .05 * sm, lerp(u.in[2], u.out[2], sm)); q.rotation.set(u.e.x + sm * (1.2 + t * .18), u.e.y + sm * (.8 + t * .22), u.e.z); q.scale.setScalar(lerp(G.r1 / .42 * .98, 1.12, sm) * k.solid); }
     const st = k.straw, so = k.slice; straw.visible = st > .01; straw.position.set(.10 + ap * .25, .30 + ap * 1.3 + (1 - st) * 2.4, .02); straw.rotation.set(.05, 0, -.13); slice.visible = so > .01; slice.position.set(G.r1 * .92, G.h * .5 + .10 + ap * .7 + (1 - so) * 1.8, .02); slice.rotation.set(0, .35 + (1 - so) * 3, -.25); slice.scale.setScalar(Math.max(.001, so));
     beans.visible = k.beans > .005; beanMat.color.set(k.bean || '#4a2412'); bs.forEach((q, i) => { const o = q.a + t * .05 * q.w + k.turn * .10, r = q.r * lerp(.2, 1, k.beans) * k.spread; V1.set(Math.cos(o) * r + k.x * .6, q.y * lerp(.4, 1, k.beans) + Math.sin(t * .6 + q.a) * .06 + k.rise * q.w, q.z * lerp(.3, 1, k.beans)); QQ.setFromEuler(E1.set(q.a + t * .25 * q.w, q.a * 2 + t * .2, q.a * 3 + k.turn * .4)); beans.setMatrixAt(i, M4.compose(V1, QQ, V2.setScalar(q.s * k.beans * (1 + Math.max(0, q.z) * .35)))); }); beans.instanceMatrix.needsUpdate = true;
-    word.visible = k.word > .001; for (const l of letters) { const u = l.userData, w = 1 - k.word, d = Math.sin(t * .7 + u.ph) * .012; l.position.set(u.p[0], u.p[1] + k.wordY + d * u.k + (u.row % 2 ? -1 : 1) * w * w * 5.2, -1.3 - w * 2); l.rotation.set(w * (u.row % 2 ? 1.2 : -1.2) + k.my * .06, Math.sin(t * .5 + u.ph) * .03 + k.mx * .10 + w * .4, 0); }
+    word.visible = k.word > .001; for (const l of letters) { const u = l.userData, w = 1 - k.word, d = Math.sin(t * .7 + u.ph) * .012, cx = u.p[0] + u.w * u.k / 2, near = Math.exp(-((cx - k.px) ** 2 + (u.p[1] + k.wordY + .4 - k.py) ** 2) * .9), out = u.row % 2 ? -1 : 1, late = clamp(w * 1.6 - (u.x * u.k / 12), 0, 1), v = k.vel * (.5 + .5 * Math.sin(u.ph));
+      l.position.set(u.p[0], u.p[1] + k.wordY + d * u.k + out * late * late * 6 + v * .5, -1.3 + near * .55 - late * 1.5); l.rotation.set(late * out * -1.3 + (k.py - u.p[1] - k.wordY) * near * -.25 + k.my * .05 + v * .5, Math.sin(t * .5 + u.ph) * .03 + k.mx * .08 + (k.px - cx) * near * .3, v * .12); }
     inkMat.color.set(k.ink); back.uT.value = t; back.uS.value = k.flow; back.uHole.value = k.hole; back.uA.value.copy(k.bgA); back.uB.value.copy(k.bgB); backdrop.visible = k.hole < 3.2;
     cam.position.set(k.mx * .22, k.my * .16, 11); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
   }
