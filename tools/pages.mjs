@@ -6,7 +6,7 @@ const item = (k, cls = '') => `<div class="say ${cls}"><h2>${d[k].name}</h2><p>$
 const P = [
   { id: 'home', name: 'Tale & Tumbler', dir: '', title: 'Tale & Tumbler, a cafe in Bangalore', desc: 'Our own roastery, a window on the street, and records until late. A cafe in Bangalore.', next: ['menu/', 'Open the menu'], prev: ['find/', 'Find us'], js: 'film', html: `
 <section class="film"><h1 class="hide">Tale &amp; Tumbler</h1>
-<p class="line low lead" data-a="0" data-b=".12">A Bangalore cafe with its own roastery, and records until late.</p>
+<p class="line low lead" data-a="0" data-b=".12">A Bangalore cafe with its own roastery, and records until late.<span>Scroll to pour</span></p>
 <h2 class="line left" data-a=".33" data-b=".52">Two shots, straight onto ice.</h2>
 <h2 class="line right" data-a=".60" data-b=".77">Stir it or don’t.</h2>
 <div class="line left end" data-a=".86" data-b="1"><h2>Open till eleven</h2><p>From 8 in the morning, every day.</p><div class="row"><a class="key" href="menu/">Open the menu</a><a class="key quiet" href="book/">Book a table</a></div></div></section>` },
