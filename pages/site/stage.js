@@ -59,9 +59,9 @@ export function makeStage(renderer, type, { small }) {
 
   /* colour behind everything: milk moving through it, and a hole that can open onto the cafe */
   const back = { uA: { value: C('#ff5c98') }, uB: { value: C('#ff86b3') }, uT: { value: 0 }, uS: { value: 0 }, uAs: { value: 1 }, uHole: { value: 0 }, uC: { value: new Vector2() }, uK: { value: 1 } };
-  const backdrop = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: back, depthTest: false, depthWrite: false, transparent: true, vertexShader: 'varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `varying vec2 u;uniform vec3 uA,uB;uniform float uT,uS,uAs,uHole,uK;uniform vec2 uC;${NOISE}
+  const backdrop = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: back, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `varying vec2 u;uniform vec3 uA,uB;uniform float uT,uS,uAs,uHole,uK;uniform vec2 uC;${NOISE}
 void main(){vec2 p=u*vec2(uAs,1.);vec2 d=p-uC;float a=atan(d.y,d.x),r=length(d);float edge=uHole*(1.+.10*sin(a*3.+uT*.7)+.05*sin(a*7.-uT*1.1));float o=smoothstep(edge-.004,edge+.004,r);if(uHole>.001&&o<=0.)discard;
-vec3 q=vec3(p*.75+vec2(0.,uS*.55),uT*.035+uS*.12);float w=fb(q+2.2*vec3(fb(q*1.1),fb(q*1.1+9.),0.));float band=smoothstep(.46,.475,w)-smoothstep(.60,.615,w);float thin=smoothstep(.655,.662,w)-smoothstep(.70,.707,w);
+float w1=sin(p.x*1.25+uT*.16+uS*3.)*.24+sin(p.x*2.7-uT*.11)*.07;float y=p.y-p.x*.32+w1;float band=smoothstep(-.52,-.512,y)-smoothstep(.30+.12*sin(p.x*1.7+uT*.13),.308+.12*sin(p.x*1.7+uT*.13),y);float thin=smoothstep(.62,.628,y+.05*sin(p.x*3.+uS*4.))-smoothstep(.72,.728,y);
 vec3 c=mix(uA,uB,clamp(band+thin,0.,1.)*uK);c*=1.+.05*(1.-smoothstep(0.,1.6,length(p-vec2(-.4,.35))))-.10*smoothstep(.9,2.4,length(p));gl_FragColor=vec4(c,o);
 #include <colorspace_fragment>
 }` })); backdrop.frustumCulled = false; backdrop.renderOrder = -10; scene.add(backdrop);
