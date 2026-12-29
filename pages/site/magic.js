@@ -6,7 +6,7 @@ import { MENU, dish } from './menu.js';
 const { clamp, lerp, smoothstep: ss } = MathUtils, $ = s => document.querySelector(s), INK = new Color('#120f16');
 export function magic(S, { small, calm }) {
   const g = new Group(); S.scene.add(g); const N = small() ? 5000 : 11000, own = [];
-  const coal = new MeshPhysicalMaterial({ color: '#131116', envMap: S.env, envMapIntensity: .5, roughness: .32, clearcoat: 1, clearcoatRoughness: .12 }), gold = new MeshBasicMaterial({ color: new Color('#ffc45e').multiplyScalar(2.2) });
+  const coal = new MeshPhysicalMaterial({ color: '#131116', envMap: S.env, envMapIntensity: .5, roughness: .32, clearcoat: 1, clearcoatRoughness: .12 }), gold = new MeshBasicMaterial({ color: new Color('#ffc45e').multiplyScalar(1.35) });
   const box = new Group(); g.add(box); const add = (geo, m, x, y, z, to = box) => { const o = new Mesh(geo, m); o.position.set(x, y, z); to.add(o); own.push(geo); return o; };
   add(new RoundedBoxGeometry(2.7, .34, 1.9, 4, .05), coal, 0, -.2, 0); add(new BoxGeometry(2.5, .02, 1.7), gold, 0, -.022, 0);
   const lids = [-1, 1].map(s => { const h = new Group(); h.position.set(s * 1.35, .02, 0); box.add(h); add(new RoundedBoxGeometry(1.34, .07, 1.9, 4, .03), coal, -s * .67, .035, 0, h); return h; });
@@ -38,7 +38,7 @@ k=.35+.65*fract(sd*7.3+t*.5*sd);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=pr
       g.position.set(x, y, 0); g.scale.setScalar(k); g.rotation.set(.24, sm ? 0 : -.28, 0); lids[0].rotation.z = o * 2.5; lids[1].rotation.z = -o * 2.5; want.set(now.a); beam.material.uniforms.c.value.lerpColors(col, want, .35); beam.material.uniforms.o.value = o * .5 * (.9 + .1 * Math.sin(t * 2.3));
       const u = dust.material.uniforms; u.m.value = m; u.t.value = t; u.px.value = h * Math.min(2, devicePixelRatio) / (2 * Math.tan(.227)); u.o.value = o * lerp(1, .10, solid); dust.rotation.y = 0;
       for (const n in S.food) { const f = S.food[n]; f.visible = n === d && solid > .01; if (f.visible) { const q = fit[d]; f.scale.setScalar(q.s * k * lerp(.9, 1, solid)); f.position.set(x, y + (.12 + q.y * q.s) * k, 0); f.rotation.set(.24, spin, 0); f.children.forEach(c => { c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); }); } }
-      const s = liq ? fit[d].s * k : 1; return { from: liq ? d : 'latte', to: liq ? d : 'latte', mix: 0, apart: 0, turn: spin, drink: liq ? solid : 0, x, y: y + (H / 2 + .12) * k, z: .22 * k, size: s, tiltX: .2, tiltZ: 0, straw: liq && d !== 'tonic' ? 1 : 0, slice: d === 'tonic' ? 1 : 0, beans: 0, spread: 1, rise: 0, word: 0, wordY: 0, ink: '#fff', flow: t * .01, hole: 0, fill: 1, solid: 1, bgA: INK, bgB: INK.clone().lerp(want, .13) };
+      const s = liq ? fit[d].s * k : 1; return { from: liq ? d : 'latte', to: liq ? d : 'latte', mix: 0, apart: 0, turn: spin, drink: liq ? solid : 0, x, y: y + (H / 2 + .12) * k, z: .22 * k, size: s, tiltX: .2, tiltZ: 0, straw: liq && d !== 'tonic' ? 1 : 0, slice: d === 'tonic' ? 1 : 0, beans: 0, spread: 1, rise: 0, word: 0, wordY: 0, ink: '#fff', flow: t * .01, hole: 0, fill: 1, solid: 1, bgA: INK, bgB: INK.clone().lerp(want, .07) };
     },
     free() { removeEventListener('keydown', onKey); document.removeEventListener('click', onClick); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); S.scene.remove(g); g.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); for (const n in S.food) S.food[n].visible = false; },
   };

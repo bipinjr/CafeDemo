@@ -11,8 +11,8 @@ const small = () => innerWidth < 700;
 
 /* where the camera stands on each page: eye, what it looks at, how dark it is */
 export const PLACES = {
-  inside: { eye: V(8.7, 1.0, 1.65), aim: V(4.6, 6.2, 1.25) }, coffee: { eye: V(4.4, 5.3, 1.6), aim: V(3.2, 8.4, 1.2) }, garden: { eye: V(8.5, 2.3, 1.7), aim: V(11, 6.8, 2) },
-  nights: { eye: V(4.9, 2.7, 1.4), aim: V(.4, 2.3, 1.35), night: 1 }, book: { eye: V(6.6, 2.6, 1.9), aim: V(4.9, 5.2, .9) }, find: { eye: V(7.6, -7.4, 2.3), aim: V(6.4, 2, 1.7) },
+  inside: { eye: V(6.7, .75, 1.7), aim: V(5.6, 6.2, 1.35) }, coffee: { eye: V(3.6, 5.5, 1.6), aim: V(1.9, 8.2, 1.15) }, garden: { eye: V(9.5, 1.7, 1.65), aim: V(10.7, 6.6, 2.0) },
+  nights: { eye: V(4.9, 2.7, 1.4), aim: V(.4, 2.3, 1.35), night: 1 }, book: { eye: V(6.6, 2.6, 1.9), aim: V(4.9, 5.2, .9) }, secret: { eye: V(10.7, 1.35, 1.45), aim: V(11.15, .3, 1.08), night: 1 }, find: { eye: V(7.6, -7.4, 2.3), aim: V(6.4, 2, 1.7) },
 };
 let R, S, W, page = '', alive = false, lost = 0, dpr = 1, inn = 1, entering = false, hole = 0, light = 0, p = 0, vel = 0, tops = [], dishP, slow = 0, menu3 = null, T0 = performance.now();
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, look = { yaw: 0, pitch: 0, ty: 0, tp: 0, fov: 0, tf: 0 }, view = { eye: V(6.6, -8.4, 2.5), aim: V(6.4, 2, 1.7), from: null, to: null, t: 1 };
@@ -103,7 +103,8 @@ const end = e => { const q = touch.get(e.pointerId); touch.delete(e.pointerId); 
 canvas.addEventListener('wheel', e => { if (free() && e.ctrlKey) { e.preventDefault(); look.tf = clamp(look.tf - e.deltaY * .08, -10, 34); } }, { passive: false });
 addEventListener('keydown', e => { if (!free() || e.target.closest('input,select,button,a,dialog')) return; if (e.key === 'ArrowLeft') look.ty += .25; if (e.key === 'ArrowRight') look.ty -= .25; });
 
-/* begin */
+/* begin. Addresses are made whole first, so they still work after the page has changed underneath */
+$$('link[href],a[href]').forEach(e => { e.href = e.href; });
 ui.start({ go, goTo, setLight, getLight, V, BASE, look, PLACES, stage: () => S, menu: () => menu3 });
 page = document.body.dataset.page; measure();
 const come = quiet => { inn = 0; entering = true; root.classList.add('in'); try { sessionStorage.seen = 1; } catch {} $('#load').classList.add('off'); setTimeout(() => { $('#load').hidden = true; }, 700); if (!quiet) import('./sound.js').then(m => m.on()); enterPage(); };
