@@ -1,10 +1,9 @@
 // Buttons, the order, booking, the cursor, names standing in the room.
-import { Vector3 } from 'three';
 import { MENU, SECRET, dish } from './menu.js';
 import { word, clock, isOpen, isNight, status, times, days, sentence, OPEN } from './times.js';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], rs = n => '₹' + n, root = document.documentElement;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let beat = -1, X, TABLES = [], spots = [], page = '', seat = null; const v = new Vector3();
+let beat = -1, X, TABLES = [], spots = [], page = '', seat = null, v;
 const keep = { get: (k, d) => { try { return JSON.parse(localStorage['tt.' + k]) ?? d; } catch { return d; } }, set: (k, x) => { try { localStorage['tt.' + k] = JSON.stringify(x); } catch {} } };
 
 /* the order, kept on this phone only */
@@ -77,6 +76,6 @@ function book() {
 /* every frame: which words show, where the rings sit, how the drop stretches */
 export function tick(p, pg, cam) {
   if (pg === 'home') { const b = Math.floor(p + .42); if (b !== beat) { beat = b; $$('.beat').forEach((s, i) => s.classList.toggle('on', i === b)); } } else beat = -1;
-  const w = innerWidth, h = innerHeight; for (const b of spots) { let on = false; if (cam) { v.copy(b.pos).project(cam); on = v.z < 1 && Math.abs(v.x) < .96 && Math.abs(v.y) < .88; if (on) b.style.transform = `translate(${((v.x + 1) * w / 2).toFixed(1)}px,${((1 - v.y) * h / 2).toFixed(1)}px) translate(-50%,-50%)`; } if (b.hidden === on) b.hidden = !on; }
+  const w = innerWidth, h = innerHeight; for (const b of spots) { let on = false; if (cam) { v ||= X.V(0, 0, 0); v.copy(b.pos).project(cam); on = v.z < 1 && Math.abs(v.x) < .96 && Math.abs(v.y) < .88; if (on) b.style.transform = `translate(${((v.x + 1) * w / 2).toFixed(1)}px,${((1 - v.y) * h / 2).toFixed(1)}px) translate(-50%,-50%)`; } if (b.hidden === on) b.hidden = !on; }
   if (cur && mx > -99) { const dx = mx - cx, dy = my - cy, s = Math.min(.55, Math.hypot(dx, dy) / 140); cx += dx * .24; cy += dy * .24; cur.style.transform = `translate(${cx}px,${cy}px) rotate(${Math.atan2(dy, dx)}rad) scale(${1 + s},${1 - s * .6})`; }
 }

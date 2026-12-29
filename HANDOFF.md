@@ -2,6 +2,15 @@
 
 A sample website for a **made-up** Bangalore cafe. This file is enough to carry on from a fresh session. Do not start again: everything below already exists.
 
+## Now: real footage instead of drawn drinks (29 December)
+
+The painted drinks looked like a cartoon, so the site is moving to real film and photos. Order: opening, menu, the rest. `main` stays as it is until Junior says yes.
+
+- Done: the opening. `pages/site/film.js` plays 56 real frames as you scroll, with the name behind the glass. Frames come from `python tools/film.py <clip>`. Home no longer loads the 3D library.
+- Slow phones, data saver and reduced motion get one still picture. No graphics at all gets a plain photo.
+- Not done: menu, inside, bar, garden, nights, book and find still show the old drawn look. Nine pages become five or six. Video wipes between pages. The 3D room goes on one page, or out.
+- Clips, authors and which ones are usable: `docs/CREDITS.md`.
+
 ## Start here: branch `modern`, the new site (29 December 2026)
 
 The live link still shows the older site from `main`. The new one is on branch `modern` and replaces it only when Junior says so. `docs/FEATURES.md` is the full list of ideas, with done or not done. Where it differs from the older notes below, it wins.

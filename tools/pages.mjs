@@ -4,18 +4,12 @@ const O = 'pages/site/', d = Object.fromEntries([...MENU, SECRET].map(x => [x.k,
 const add = k => `<button type="button" class="key" data-add="${k}" data-count="${k}">Add to order</button>`;
 const item = (k, cls = '') => `<div class="say ${cls}"><h2>${d[k].name}</h2><p>${d[k].say}</p><b class="cost">${rs(d[k].p)}</b>${add(k)}</div>`;
 const P = [
-  { id: 'home', name: 'Tale & Tumbler', dir: '', title: 'Tale & Tumbler, a cafe in Bangalore', desc: 'Our own roastery, a glasshouse with a tree in it, and records until late. A cafe in Bangalore, in 3D.', next: ['menu/', 'Open the menu'], prev: ['find/', 'Find us'], html: `
-<section class="beat on" style="--h:170"><div class="say low"><h1 class="hide">Tale &amp; Tumbler</h1><p class="lead">A Bangalore cafe with its own roastery, a tree, and records until late.</p></div></section>
-<section class="beat" style="--h:150" data-cur="Sip">${item('latte', 'left')}</section>
-<section class="beat" style="--h:190"><ul class="parts">${d.latte.in.map(x => `<li>${x}</li>`).join('')}</ul></section>
-<section class="beat" style="--h:170" data-cur="Sip">${item('matcha', 'right')}</section>
-<section class="beat" style="--h:170" data-cur="Sip">${item('tonic', 'left')}</section>
-<section class="beat" style="--h:230">${item('burger', 'right')}</section>
-<section class="beat" style="--h:170"><div class="say card"><h2>Come through the glass</h2><p>The whole front is a window. The door is always the open bit.</p></div></section>
-<section class="beat" style="--h:170"><div class="say card right"><h2>We roast on Tuesdays</h2><p>The pink drum at the back. Get here by ten and the street smells of it.</p><a class="key" href="coffee/">See the bar</a></div></section>
-<section class="beat" style="--h:170"><div class="say card left"><h2>A tree grows inside</h2><p>A pink tabebuia under glass, with three tables around it.</p><a class="key" href="garden/">Sit in the garden</a></div></section>
-<section class="beat" style="--h:190"><div class="say card right"><h2>After six, records</h2><p>Lamps down, neon on. Pick something from the shelf.</p><a class="key" href="nights/">Stay for the night</a></div></section>
-<section class="beat" style="--h:110"><div class="say card"><h2>Save me a seat</h2><p>Tap a table in the room, sit down and see the view from it.</p><a class="key" href="book/">Pick a table</a></div></section>` },
+  { id: 'home', name: 'Tale & Tumbler', dir: '', title: 'Tale & Tumbler, a cafe in Bangalore', desc: 'Our own roastery, a window on the street, and records until late. A cafe in Bangalore.', next: ['menu/', 'Open the menu'], prev: ['find/', 'Find us'], js: 'film', html: `
+<section class="film"><h1 class="hide">Tale &amp; Tumbler</h1>
+<p class="line low lead" data-a="0" data-b=".12">A Bangalore cafe with its own roastery, and records until late.</p>
+<h2 class="line left" data-a=".33" data-b=".52">Two shots, straight onto ice.</h2>
+<h2 class="line right" data-a=".60" data-b=".77">Stir it or don’t.</h2>
+<div class="line left end" data-a=".86" data-b="1"><h2>Open till eleven</h2><p>From 8 in the morning, every day.</p><div class="row"><a class="key" href="menu/">Open the menu</a><a class="key quiet" href="book/">Book a table</a></div></div></section>` },
   { id: 'menu', name: 'Menu', dir: 'menu', title: 'Menu, Tale & Tumbler', desc: 'Eight things, each one in 3D. Turn them with a finger and add to your order.', prev: ['', 'Home'], next: ['inside/', 'Look inside'], html: `
 <section class="one menu"><h1 class="hide">Menu</h1><div id="pad" data-cur="Turn"></div><div class="say left" id="pick" aria-live="polite"><h2>${d.latte.name}</h2><p>${d.latte.say}</p><b class="cost">${rs(d.latte.p)}</b>${add('latte')}</div>
 <ul class="names">${MENU.map(x => `<li><button type="button" data-k="${x.k}"><span>${x.name}</span><b>${rs(x.p)}</b></button></li>`).join('')}</ul></section>` },
@@ -45,7 +39,7 @@ for (const p of P) {
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#17131c">
+<meta name="theme-color" content="#17100c">
 <link rel="icon" href="${b}img/icon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +64,7 @@ for (const p of P) {
 <div id="load"><p><b>0</b></p><div class="row"><button type="button" class="key" id="come">Come in, sound on</button><button type="button" class="key quiet" id="hush">Come in quietly</button></div></div>
 <i id="drop" aria-hidden="true"></i>
 <noscript><style>#load{display:none}</style></noscript>
-<script type="module" src="${b}js/main.js"></script>
+<script type="module" src="${b}js/${p.js || 'main'}.js"></script>
 </body>
 </html>
 `;

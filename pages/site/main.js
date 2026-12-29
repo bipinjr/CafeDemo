@@ -84,7 +84,8 @@ export const getLight = () => light;
 
 /* going to another page: fetch it, swap the words, let the camera travel */
 async function go(url, push = true) {
-  const u = new URL(url, location.href); let html; root.classList.add('leaving');
+  const u = new URL(url, location.href); if (u.pathname === new URL(BASE).pathname) { location.href = u; return; } let html; // home is film, not 3D: a page of its own
+  root.classList.add('leaving');
   try { const r = await fetch(u); if (!r.ok) throw 0; html = await r.text(); } catch { location.href = u; return; }
   const d = new DOMParser().parseFromString(html, 'text/html'); if (!$('#main', d)) { location.href = u; return; }
   await new Promise(r => setTimeout(r, calm ? 0 : 260)); if (push) history.pushState(null, '', u);
