@@ -10,9 +10,9 @@ const P = [
 <h2 class="line left" data-a=".33" data-b=".52">Two shots, straight onto ice.</h2>
 <h2 class="line right" data-a=".60" data-b=".77">Stir it or don’t.</h2>
 <div class="line left end" data-a=".86" data-b="1"><h2>Open till eleven</h2><p>From 8 in the morning, every day.</p><div class="row"><a class="key" href="menu/">Open the menu</a><a class="key quiet" href="book/">Book a table</a></div></div></section>` },
-  { id: 'menu', name: 'Menu', dir: 'menu', title: 'Menu, Tale & Tumbler', desc: 'Eight things, each one in 3D. Turn them with a finger and add to your order.', prev: ['', 'Home'], next: ['inside/', 'Look inside'], html: `
-<section class="one menu"><h1 class="hide">Menu</h1><div id="pad" data-cur="Turn"></div><div class="say left" id="pick" aria-live="polite"><h2>${d.latte.name}</h2><p>${d.latte.say}</p><b class="cost">${rs(d.latte.p)}</b>${add('latte')}</div>
-<ul class="names">${MENU.map(x => `<li><button type="button" data-k="${x.k}"><span>${x.name}</span><b>${rs(x.p)}</b></button></li>`).join('')}</ul></section>` },
+  { id: 'menu', name: 'Menu', dir: 'menu', title: 'Menu, Tale & Tumbler', desc: 'Eight things from the bar and the kitchen. Add what you like and pick it up at the counter.', prev: ['', 'Home'], next: ['inside/', 'Look inside'], js: 'board', html: `
+<section class="board"><h1 class="hide">Menu</h1><ul class="names">${MENU.map(x => `<li><a href="#${x.k}"><span>${x.name}</span><b>${rs(x.p)}</b></a></li>`).join('')}</ul>
+<ol class="dishes">${MENU.map((x, i) => `<li id="${x.k}"><div class="shot"><img src="../dish/${x.k}.webp" width="1080" height="1920" alt="${x.alt}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${x.still ? '' : `<video data-k="${x.k}" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"${x.once ? '' : ' loop'}></video>`}</div><div class="say"><h2>${x.name}</h2><p>${x.say}</p><div class="row"><b class="cost">${rs(x.p)}</b>${add(x.k)}</div></div></li>`).join('')}</ol></section>` },
   { id: 'inside', name: 'Inside', dir: 'inside', title: 'Look inside, Tale & Tumbler', desc: 'Walk through the cafe in 3D. Drag to look around, tap a name to go there.', prev: ['menu/', 'Menu'], next: ['coffee/', 'The bar'], html: `
 <section class="one room"><div class="say card low"><h1>Look around</h1><p>Drag to turn, pinch to lean in, tap a name to go there. One cup is out of place.</p><label class="slide">Day<input type="range" id="light" min="0" max="100" aria-label="Time of day, from day to night">Night</label><a class="plain" href="../view/" target="_self" data-out>Visit our first room, the reading room</a></div></section>` },
   { id: 'coffee', name: 'The bar', dir: 'coffee', title: 'The bar and roastery, Tale & Tumbler', desc: 'Coffee roasted behind the bar on Tuesdays. Tap anything on the counter to order it.', prev: ['inside/', 'Look inside'], next: ['garden/', 'The garden'], html: `
@@ -45,10 +45,10 @@ for (const p of P) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700;800&family=Funnel+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="${b}app.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js'${p.js === 'board' ? ", 'in'" : ''})</script>
 </head>
 <body data-page="${p.id}" data-name="${esc(p.name)}">
-<canvas id="gl" data-cur="${['home', 'menu'].includes(p.id) ? '' : 'Look'}" aria-hidden="true"></canvas>
+${p.js === 'board' ? '' : `<canvas id="gl" data-cur="${p.id === 'home' ? '' : 'Look'}" aria-hidden="true"></canvas>`}
 <header>
 <a class="logo" href="${b}">Tale &amp; Tumbler</a><span id="where" aria-hidden="true"></span>
 <button type="button" class="key small" id="open">Menu and pages</button>
@@ -61,7 +61,7 @@ for (const p of P) {
 <button type="button" class="key" id="bar" hidden><i id="stamp" aria-hidden="true">T&amp;T</i><span></span><b></b></button>
 <dialog id="nav" aria-label="Pages"><ul>${P.filter(q => q.id !== 'secret').map(q => `<li><a href="${at(q.dir ? q.dir + '/' : '')}">${q.id === 'home' ? 'Home' : esc(q.name)}</a></li>`).join('')}<li><a href="${b}../view/" data-out>The first room</a></li></ul><div class="row"><button type="button" class="key" data-sound aria-pressed="false">Sound off</button><button type="button" class="key shut">Close</button></div><p>A sample site for a cafe that doesn’t exist. Orders and bookings go nowhere, and your order is kept only on this phone.</p></dialog>
 <dialog id="tray" aria-labelledby="trayh"><div class="ask"><h2 id="trayh">Your order</h2><p class="none">Nothing here yet. Add something from the menu.</p><ul></ul><p class="total"><span>Total</span><b id="sum"></b></p><label>Collect<select id="when"></select></label><button type="button" class="key hold" id="place">Hold to order, pay at the counter</button><button type="button" class="plain shut">Close</button></div><div class="thanks" hidden><h2 tabindex="-1"></h2><p>This is a sample site, so nothing was sent and nothing is being made.</p><button type="button" class="key shut">Close</button></div></dialog>
-<div id="load"><p><b>0</b></p><div class="row"><button type="button" class="key" id="come">Come in, sound on</button><button type="button" class="key quiet" id="hush">Come in quietly</button></div></div>
+${p.js === 'board' ? '' : `<div id="load"><p><b>0</b></p><div class="row"><button type="button" class="key" id="come">Come in, sound on</button><button type="button" class="key quiet" id="hush">Come in quietly</button></div></div>`}
 <i id="drop" aria-hidden="true"></i>
 <noscript><style>#load{display:none}</style></noscript>
 <script type="module" src="${b}js/${p.js || 'main'}.js"></script>

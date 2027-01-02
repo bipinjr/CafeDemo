@@ -1,7 +1,7 @@
 // small local server: npm run dev, then open the address it prints
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'pages'), port = +process.env.PORT || 5173;
-const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.bin': 'application/octet-stream' };
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.png': 'image/png', '.bin': 'application/octet-stream' };
 const pages = () => fs.readdirSync(root).filter(d => fs.existsSync(path.join(root, d, 'index.html')));
 http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);

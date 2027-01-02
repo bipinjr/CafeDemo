@@ -14,7 +14,7 @@ export const PLACES = {
   inside: { eye: V(6.7, .75, 1.7), aim: V(5.6, 6.2, 1.35) }, coffee: { eye: V(3.6, 5.5, 1.6), aim: V(1.9, 8.2, 1.15) }, garden: { eye: V(9.5, 1.7, 1.65), aim: V(10.7, 6.6, 2.0) },
   nights: { eye: V(4.9, 2.7, 1.4), aim: V(.4, 2.3, 1.35), night: 1 }, book: { eye: V(6.6, 2.6, 1.9), aim: V(4.9, 5.2, .9) }, secret: { eye: V(10.7, 1.35, 1.45), aim: V(11.15, .3, 1.08), night: 1 }, find: { eye: V(7.6, -7.4, 2.3), aim: V(6.4, 2, 1.7) },
 };
-let R, S, W, page = '', alive = false, lost = 0, dpr = 1, inn = 1, entering = false, hole = 0, light = 0, p = 0, vel = 0, tops = [], dishP, slow = 0, menu3 = null, T0 = performance.now();
+let R, S, W, page = '', alive = false, lost = 0, dpr = 1, inn = 1, entering = false, hole = 0, light = 0, p = 0, vel = 0, tops = [], dishP, slow = 0, T0 = performance.now();
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, look = { yaw: 0, pitch: 0, ty: 0, tp: 0, fov: 0, tf: 0 }, view = { eye: V(6.6, -8.4, 2.5), aim: V(6.4, 2, 1.7), from: null, to: null, t: 1 };
 let done = 0, total = 1; const step = () => { done++; load(); };
 function load() { const f = Math.min(1, done / total); $('#load b').textContent = Math.round(f * 100); }
@@ -41,7 +41,7 @@ function rows() { if (!S?.layWord) return; const v = S.size(innerWidth, innerHei
 function size() { R.setPixelRatio(dpr); R.setSize(innerWidth, innerHeight, false); rows(); W?.size(innerWidth, innerHeight, dpr); measure(); }
 function measure() { tops = $$('main > section').map(s => s.offsetTop); }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); alive = false; lost++; root.classList.add('still'); });
-canvas.addEventListener('webglcontextrestored', () => { S = W = menu3 = null; dishP = null; if (lost > 2) return; boot().then(() => { root.classList.remove('still'); enterPage(); }).catch(still); });
+canvas.addEventListener('webglcontextrestored', () => { S = W = null; dishP = null; if (lost > 2) return; boot().then(() => { root.classList.remove('still'); enterPage(); }).catch(still); });
 function still() { alive = false; root.classList.add('still', 'in'); $('#load').hidden = true; }
 
 /* how far down the page we are, counted in sections */
@@ -53,11 +53,11 @@ function frame(now) {
   if (!document.hidden && dt > .001) { slow = lerp(slow, dt, .04); if (slow > .034 && dpr > .8 && now - T0 > 6000) { dpr = Math.max(.8, dpr * .82); slow = .016; size(); } }
   const p0 = p; p = lerp(p, where(), k); if (Math.abs(p - where()) < 1e-4) p = where(); vel = lerp(vel, clamp((p - p0) / Math.max(dt, .001) * .12, -.5, .5), .12); mouse.x = lerp(mouse.x, mouse.tx, k * .5); mouse.y = lerp(mouse.y, mouse.ty, k * .5);
   if (entering && inn < 1) { inn = calm ? 1 : Math.min(1, inn + dt / 2.6); if (inn >= 1) entering = false; }
-  const isHome = page === 'home', onStage = isHome || page === 'menu' || page === 'lost', target = onStage ? 0 : 3.4; let sk = null;
+  const isHome = page === 'home', onStage = isHome || page === 'lost', target = onStage ? 0 : 3.4; let sk = null;
   R.setRenderTarget(null); R.clear();
   if (S?.draw) {
     if (isHome) { sk = home(p, w, h, t, S, inn); hole = Math.max(sk.hole, hole > sk.hole ? hole - dt * 4 : 0); sk.hole = hole; }
-    else { hole = calm ? target : clamp(hole + Math.sign(target - hole) * dt * (hole < .8 ? 1.6 : 4), 0, 3.4); if (page === 'menu' && menu3) sk = menu3.pose(t, w, h, dt, p); }
+    else { hole = calm ? target : clamp(hole + Math.sign(target - hole) * dt * (hole < .8 ? 1.6 : 4), 0, 3.4); }
     if (!sk && hole < 3.4) { sk = home(0, w, h, t, S, 1); sk.hole = hole; sk.word = 0; sk.drink = Math.max(0, 1 - hole); }
     if (sk && !root.classList.contains('in')) { const f = Math.min(1, done / total); S.fillNow = lerp(S.fillNow || 0, f, k * .6); Object.assign(sk, { word: 0, beans: 0, straw: 0, slice: 0, solid: 0, fill: S.fillNow * .86, x: 0, y: small() ? .35 : .15, size: small() ? 1.3 : 1.7, turn: t * .7, apart: 0, bgA: DARK[0], bgB: DARK[1], hole: 0 }); }
     else if (sk && inn < 1) { sk.solid = ss(inn, 0, .3); sk.fill = 1; sk.x *= ss(inn, .1, .8); }
@@ -67,7 +67,7 @@ function frame(now) {
     if (isHome) { flight(p, W.cam, mouse.x, mouse.y, t); rise(W.cam); view.eye.copy(W.cam.position); W.cam.getWorldDirection(view.aim).multiplyScalar(3).add(view.eye); light = night(p); view.t = 1; } else stand(dt, t);
     W.U.uMix.value = light; W.draw(t);
   }
-  if (sk && sk.hole < 3.3) { const z = S.size(w, h), sc = 12.3 / 11; Object.assign(sk, { mx: mouse.x, my: mouse.y, px: hover ? mouse.x * z.vw / 2 : 99, py: mouse.y * z.vh / 2, vel }); R.clearDepth(); S.draw(sk, t); if (page !== 'menu') for (const n in S.food) if (n !== 'burger') S.food[n].visible = false; R.render(S.scene, S.cam); }
+  if (sk && sk.hole < 3.3) { const z = S.size(w, h), sc = 12.3 / 11; Object.assign(sk, { mx: mouse.x, my: mouse.y, px: hover ? mouse.x * z.vw / 2 : 99, py: mouse.y * z.vh / 2, vel }); R.clearDepth(); S.draw(sk, t); for (const n in S.food) if (n !== 'burger') S.food[n].visible = false; R.render(S.scene, S.cam); }
   ui.tick(p, page, W?.on && hole > 3 ? W.cam : null);
 }
 const DARK = [new Color('#17131c'), new Color('#1f1927')], q1 = new Vector3(), q2 = new Vector3();
@@ -84,18 +84,18 @@ export const getLight = () => light;
 
 /* going to another page: fetch it, swap the words, let the camera travel */
 async function go(url, push = true) {
-  const u = new URL(url, location.href); if (u.pathname === new URL(BASE).pathname) { location.href = u; return; } let html; // home is film, not 3D: a page of its own
+  const u = new URL(url, location.href); let html;
   root.classList.add('leaving');
   try { const r = await fetch(u); if (!r.ok) throw 0; html = await r.text(); } catch { location.href = u; return; }
-  const d = new DOMParser().parseFromString(html, 'text/html'); if (!$('#main', d)) { location.href = u; return; }
+  const d = new DOMParser().parseFromString(html, 'text/html'); if (!$('script[src$="js/main.js"]', d)) { // home and menu are film, not 3D: pages of their own
+     location.href = u; return; }
   await new Promise(r => setTimeout(r, calm ? 0 : 260)); if (push) history.pushState(null, '', u);
   document.title = d.title; $('#main').replaceWith($('#main', d)); $('#step').replaceWith($('#step', d)); document.body.dataset.page = d.body.dataset.page; scrollTo({ top: 0, behavior: 'instant' }); p = 0; root.classList.remove('leaving'); enterPage(); $('#main').focus({ preventScroll: true });
 }
 async function enterPage() {
   page = document.body.dataset.page; measure(); ui.enter(page); const pl = PLACES[page];
-  if (!alive) return; if (menu3 && page !== 'menu') { menu3.free(); menu3 = null; }
+  if (!alive) return;
   if (pl) { needWorld(); goTo(pl.eye, pl.aim, 2.4, pl.night ?? (isNight(Date.now()) ? 1 : 0)); }
-  if (page === 'menu') { const s = needStage(); await s.food$; const m = await import('./magic.js'); if (page === 'menu' && !menu3) menu3 = m.magic(s, { small, calm, base: BASE }); }
 }
 addEventListener('popstate', () => go(location.href, false));
 document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target || !a.href.startsWith(BASE) || a.hash || !alive) return; e.preventDefault(); ui.shut(); if (a.href !== location.href) go(a.href); });
@@ -114,7 +114,7 @@ addEventListener('keydown', e => { if (!free() || e.target.closest('input,select
 
 /* begin. Addresses are made whole first, so they still work after the page has changed underneath */
 $$('link[href],a[href]').forEach(e => { e.href = e.href; });
-ui.start({ go, goTo, setLight, getLight, V, BASE, look, PLACES, stage: () => S, menu: () => menu3 });
+ui.start({ go, goTo, setLight, getLight, V, BASE, look, PLACES, stage: () => S });
 page = document.body.dataset.page; measure();
 const come = quiet => { inn = 0; entering = true; root.classList.add('in'); try { sessionStorage.seen = 1; } catch {} $('#load').classList.add('off'); setTimeout(() => { $('#load').hidden = true; }, 700); if (!quiet) import('./sound.js').then(m => m.on()); enterPage(); };
 let seen = false; try { seen = !!sessionStorage.seen; } catch {}

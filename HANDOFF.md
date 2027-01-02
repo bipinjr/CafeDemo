@@ -8,7 +8,9 @@ The painted drinks looked like a cartoon, so the site is moving to real film and
 
 - Done: the opening. `pages/site/film.js` plays 56 real frames as you scroll, with the name behind the glass. Frames come from `python tools/film.py <clip>`. Home no longer loads the 3D library.
 - Slow phones, data saver and reduced motion get one still picture. No graphics at all gets a plain photo.
-- Not done: menu, inside, bar, garden, nights, book and find still show the old drawn look. Nine pages become five or six. Video wipes between pages. The 3D room goes on one page, or out.
+- Done: the menu. One real clip or photo per dish, each screen sliding over the last. `pages/site/board.js` plays them; names, prices and words are in `pages/site/menu.js`. The big word behind each dish is **inside the clip**: to change it, edit `tools/dishes.py` and run it on the Pexels files (links in `docs/CREDITS.md`).
+- Three dishes were renamed to match real pictures: espresso tonic (lemon), cheeseburger (one patty), iced pour over. The croissant is now a chocolate croissant.
+- Not done: inside, bar, garden, nights, book and find still show the old drawn look. Nine pages become five or six. Video wipes between pages. The 3D room goes on one page, or out.
 - Clips, authors and which ones are usable: `docs/CREDITS.md`.
 
 ## Start here: branch `modern`, the new site (29 December 2026)
@@ -17,7 +19,7 @@ The live link still shows the older site from `main`. The new one is on branch `
 
 **How it is built.** One canvas for the whole site. `pages/site/`:
 - `main.js`: starts the 3D, moves between pages without a reload, recovers if the phone takes the graphics memory back.
-- `stage.js`: the letters, drinks, ice, beans, food. `home.js`: what happens at each point of the scroll. `magic.js`: the dark menu box and gold dust.
+- `stage.js`: the letters, drinks, ice, beans, food. `home.js`: what happens at each point of the scroll.
 - `world.js`: the modern cafe. `room/`: its shape and baked light. `ui.js`: order, booking, cursor, rings. `sound.js`: sound made in the browser.
 - `menu.js`: **names and prices, change them here.** `tools/pages.mjs`: **the words on every page.** Do not edit the `index.html` files, they are written by it.
 - `stills/`: pictures shown when a phone can't run 3D. After changing a scene: `node tools/stills.mjs`.
